@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F0E8">
+<meta name="description" content="MituPlay Oracle & Prep — offline oracles and prep generators for family storytelling games.">
+<title>MituPlay Oracle &amp; Prep</title>
+<style>
+/* MituPlay Oracle & Prep — brand: Indigo #2D1B69, Gold #D4AF37, Cream #F5F0E8, Dark #1A1033 */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{
+  --bg:#F5F0E8; --bg2:#EFE7DA; --card:#FFFCF5; --ink:#241552; --ink-soft:#3A2A6B;
+  --muted:#6E6291; --gold:#8A6712; --gold-bright:#A87F17; --line:rgba(45,27,105,.16);
+  --line-soft:rgba(45,27,105,.08); --gold-soft:rgba(212,175,55,.20);
+  --indigo:#2D1B69; --dark:#1A1033; --shadow:0 14px 34px -18px rgba(45,27,105,.45);
+  --radius:18px; --radius-sm:12px;
+  --display:ui-rounded,"SF Pro Rounded","Avenir Next Rounded","Trebuchet MS",system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+[data-theme="dark"]{
+  --bg:#140C2B; --bg2:#1E1440; --card:#221749; --ink:#F4EDDF; --ink-soft:#E7DDC9;
+  --muted:#B3A5D6; --gold:#E2C169; --gold-bright:#F0D383; --line:rgba(244,237,223,.16);
+  --line-soft:rgba(244,237,223,.08); --gold-soft:rgba(226,193,105,.18);
+  --shadow:0 16px 40px -18px rgba(0,0,0,.8);
+}
+body{
+  background:
+    radial-gradient(1100px 500px at 12% -12%, rgba(212,175,55,.10), transparent 60%),
+    radial-gradient(900px 520px at 100% 0%, rgba(45,27,105,.07), transparent 60%),
+    var(--bg);
+  color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; padding-bottom:96px;
+  min-height:100vh;
+}
+[data-theme="dark"] body{
+  background:
+    radial-gradient(1100px 500px at 12% -12%, rgba(226,193,105,.08), transparent 60%),
+    radial-gradient(900px 520px at 100% 0%, rgba(90,60,190,.18), transparent 60%),
+    var(--bg);
+}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+a{color:inherit}
+button{font-family:inherit;font-size:15px;cursor:pointer;border:none;background:none;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  background:color-mix(in srgb, var(--bg) 84%, transparent);border-bottom:1px solid var(--line-soft)}
+.topbar-in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;margin-right:auto}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:50%;background:var(--indigo);display:grid;place-items:center;
+  box-shadow:0 0 0 1px var(--gold-soft) inset}
+[data-theme="dark"] .brand-mark{background:var(--gold-soft)}
+.brand-mark svg{width:22px;height:22px;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.05}
+.brand-name{font-family:var(--display);font-weight:700;font-size:1.12rem;letter-spacing:.2px}
+.brand-name b{color:var(--gold)}
+.brand-sub{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.toolbar{display:flex;align-items:center;gap:6px}
+.iconbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;font-size:16px;transition:.15s}
+.iconbtn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.seedchip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
+  border-radius:11px;padding:0 8px;height:38px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.seedchip code{color:var(--ink);font-size:.74rem;letter-spacing:.02em}
+.seedchip button{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px}
+.seedchip button:hover{background:var(--gold-soft)}
+.seedchip .locked{color:var(--gold);background:var(--gold-soft)}
+.toneselect{display:none;height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:11px;font-family:inherit;font-weight:700;font-size:.76rem;padding:0 6px;max-width:112px}
+
+/* tone dial */
+.tonedial{display:flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:11px;
+  padding:3px;gap:2px;height:38px}
+.tonedial button{padding:0 9px;height:30px;border-radius:8px;font-size:.78rem;font-weight:600;color:var(--muted);
+  white-space:nowrap;transition:.15s}
+.tonedial button:hover{color:var(--ink)}
+.tonedial button.on{background:var(--indigo);color:#F5F0E8;box-shadow:0 2px 8px -3px rgba(45,27,105,.6)}
+[data-theme="dark"] .tonedial button.on{background:var(--gold);color:#20143F}
+
+/* ---------- home ---------- */
+.hero{padding:34px 0 14px}
+.hero h1{font-family:var(--display);font-size:clamp(1.9rem,6vw,3rem);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{margin:0;max-width:60ch;color:var(--muted);font-size:1.02rem}
+.hero .rule{width:64px;height:3px;background:var(--gold);border-radius:2px;margin:16px 0 14px}
+.searchrow{margin:20px 0 8px;display:flex;gap:8px;flex-wrap:wrap}
+.searchbox{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--line);border-radius:13px;padding:0 12px;height:46px}
+.searchbox input{border:none;background:none;outline:none;font-size:15px;color:var(--ink);width:100%;font-family:inherit}
+.searchbox span{opacity:.55}
+.group{margin:26px 0 6px}
+.group-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.group-head h2{font-family:var(--display);font-size:1.02rem;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--gold)}
+.group-head span{font-size:.82rem;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.card{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 13px;
+  text-align:left;display:flex;flex-direction:column;gap:6px;transition:.16s;box-shadow:0 1px 0 rgba(255,255,255,.4) inset}
+.card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:var(--shadow)}
+.newbadge{position:absolute;top:8px;right:8px;background:var(--gold-bright);color:#fff;font-size:.56rem;font-weight:800;
+  letter-spacing:.08em;padding:3px 7px;border-radius:999px}
+.card .ico{font-size:20px;line-height:1}
+.card .nm{font-family:var(--display);font-weight:700;font-size:.96rem;line-height:1.2}
+.card .ds{font-size:.76rem;color:var(--muted);line-height:1.35}
+.card .tag{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+/* ---------- tool view ---------- */
+.toolhead{padding:22px 0 6px}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);font-weight:600;
+  padding:6px 10px 6px 0;margin-bottom:8px}
+.backlink:hover{color:var(--gold)}
+.toolhead h2{font-family:var(--display);font-size:clamp(1.5rem,4.6vw,2.1rem);margin:0 0 6px;line-height:1.1;display:flex;gap:10px;align-items:center}
+.toolhead p{margin:0;color:var(--muted);max-width:66ch;font-size:.92rem}
+.toolbar2{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:0 14px;height:42px;font-weight:700;font-size:.88rem;transition:.15s}
+.btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.btn.primary{background:var(--indigo);border-color:var(--indigo);color:#F5F0E8;box-shadow:0 8px 20px -10px rgba(45,27,105,.7)}
+.btn.primary:hover{background:#3B2585;border-color:#3B2585}
+[data-theme="dark"] .btn.primary{background:var(--gold);border-color:var(--gold);color:#20143F}
+.btn.small{height:34px;font-size:.78rem;padding:0 10px;border-radius:9px}
+.btn.ghost{background:transparent}
+.btn.active{border-color:var(--gold);color:var(--gold)}
+.spacer{flex:1}
+
+/* result card */
+.result{margin:18px 0 0;animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.rcard-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(180deg,var(--gold-soft),transparent)}
+.rcard-head .t{font-family:var(--display);font-weight:700;font-size:1rem;flex:1}
+.rcard-head .k{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.sec{padding:16px 18px;border-bottom:1px solid var(--line-soft)}
+.sec:last-child{border-bottom:none}
+.sec-h{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800;margin:0 0 10px}
+.field{display:flex;gap:14px;padding:8px 0;align-items:flex-start;border-bottom:1px dashed var(--line-soft)}
+.field:last-child{border-bottom:none}
+.field .lab{flex:0 0 128px;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-top:4px}
+.field .val{flex:1;font-size:1.02rem;font-weight:600;line-height:1.42;min-width:0}
+.field.big .val{font-family:var(--display);font-size:1.3rem;line-height:1.25}
+.reroll{opacity:0;flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:12px;
+  color:var(--muted);transition:.15s;margin-left:auto}
+.field:hover .reroll,.field:focus-within .reroll{opacity:1}
+.reroll:hover{background:var(--gold-soft);color:var(--gold)}
+@media (hover:none){.reroll{opacity:.5}}
+
+/* pill / chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.chip.on{background:var(--indigo);border-color:var(--indigo);color:#F5F0E8}
+[data-theme="dark"] .chip.on{background:var(--gold);border-color:var(--gold);color:#20143F}
+.chip:hover{border-color:var(--gold)}
+
+/* oracle */
+.oracle-q{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
+  font-family:inherit;font-size:1rem;color:var(--ink);resize:vertical;min-height:64px}
+.oracle-q::placeholder{color:var(--muted);opacity:.8}
+.verdict{margin:18px 0 0;background:var(--card);border:1px solid var(--gold);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px 22px;text-align:center;position:relative;overflow:hidden}
+.verdict:before{content:"";position:absolute;inset:6px;border:1px solid var(--gold-soft);border-radius:13px;pointer-events:none}
+.verdict .dice{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.verdict .big{font-family:var(--display);font-size:clamp(2rem,8vw,3rem);line-height:1;margin:8px 0 6px;color:var(--gold)}
+.verdict .sub{font-size:.92rem;color:var(--muted);max-width:46ch;margin:0 auto}
+.verdict .words{display:flex;justify-content:center;gap:8px;margin:16px 0 0;flex-wrap:wrap}
+.wordpill{border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:800;font-family:var(--display);font-size:1.02rem;background:var(--bg2)}
+.event-tag{display:inline-block;margin-top:14px;background:var(--gold);color:#20143F;font-size:.66rem;
+  font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.log{margin-top:18px}
+.log-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:.86rem}
+.log-item .v{font-weight:800;color:var(--gold);flex:none;min-width:64px}
+.log-item .q{color:var(--muted)}
+
+/* history engine */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.stat{background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;padding:10px}
+.stat .n{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.stat .v{font-family:var(--display);font-size:1.3rem;font-weight:800}
+.bar{height:6px;border-radius:4px;background:var(--line-soft);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:4px;transition:width .4s}
+
+/* table text */
+.prose{font-size:.98rem;line-height:1.55}
+.mono{font-family:var(--mono);font-size:.82rem}
+.note{font-size:.8rem;color:var(--muted)}
+.list-tight{margin:0;padding-left:18px}
+.list-tight li{margin:4px 0}
+
+/* sigil */
+.sigilbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sigilbox svg{border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+
+/* maps */
+.mapbox{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px;overflow:auto}
+.mapbox svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.76rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mapnote{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+.map-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* favorites */
+.fav-wrap{margin:34px 0 10px}
+.fav-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fav-head h2{font-family:var(--display);font-size:1.02rem;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--gold)}
+.fav{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;margin-bottom:8px;
+  display:flex;gap:10px;align-items:center}
+.fav .ft{flex:1;min-width:0}
+.fav .fn{font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav .fm{font-size:.7rem;color:var(--muted)}
+.fav button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.fav button:hover{background:var(--gold-soft);color:var(--gold)}
+
+/* action bar mobile */
+.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;gap:8px;padding:10px 14px 14px;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(18px);
+  border-top:1px solid var(--line-soft)}
+.actionbar .btn{flex:1;justify-content:center;height:46px}
+@media (max-width:719px){
+  .actionbar{display:flex}
+  .desk-actions{display:none}
+  .field{flex-direction:column;gap:2px}
+  .field .lab{flex:none;padding-top:0}
+  .reroll{position:absolute;right:0;top:6px}
+  .field{position:relative;padding-right:30px}
+  .seedchip .lbl{display:none}
+  .topbar-in{padding:8px 12px;gap:8px}
+  .toolbar{flex:1;justify-content:flex-end;min-width:0;gap:6px;flex-wrap:nowrap}
+  .seedchip{flex:1;min-width:0;overflow:hidden}
+  .seedchip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:96px}
+  .tonedial{display:none}
+  .toneselect{display:block}
+}
+
+/* fold sections + map room selection */
+details.sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:0}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary:before{content:"\25B8";color:var(--gold);font-size:.7rem;transition:.2s}
+details.sec[open] summary:before{content:"\25BE"}
+details.sec[open] summary{margin-bottom:10px}
+.droom circle{transition:.15s}
+.droom.sel circle{fill:var(--gold-soft);stroke-width:2.4}
+.droom.sel text{fill:var(--ink)}
+[data-roomkey].hl{background:var(--gold-soft);border-radius:10px;box-shadow:0 0 0 1px var(--gold) inset;animation:flash 1.2s ease}
+@keyframes flash{0%{background:var(--gold);}100%{background:var(--gold-soft);}}
+
+/* history + print */
+.log-item .v{min-width:66px}
+@media print{.sec-h{color:#333}.rcard{box-shadow:none}}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(10px);opacity:0;
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.82rem;font-weight:700;
+  z-index:80;pointer-events:none;transition:.22s;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{padding:38px 0 20px;text-align:center;color:var(--muted);font-size:.74rem;line-height:1.6}
+footer b{color:var(--gold)}
+.hidden{display:none!important}
+/* challenge track */
+.track{display:flex;gap:6px;flex-wrap:wrap}
+.track i{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);transition:.2s}
+.track i.on{background:var(--gold);border-color:var(--gold);box-shadow:0 2px 6px -3px var(--gold)}
+@media print{.topbar,.actionbar,.toolbar2,.reroll,.fav-wrap,footer{display:none!important}body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="wrap" id="view"></main>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ MituPlay Oracle & Prep — data: people & factions ============ */
+const tb=(core,w,h,c,s)=>({core,w:w||core,h:h||core,c:c||core,s:s||core});
+
+/* ---- shared naming tables ---- */
+const FIRST=tb(
+ ["Ada","Bram","Cass","Dara","Elio","Fen","Greta","Hugo","Ines","Jory","Kira","Lio","Mina","Nia","Oren","Pia","Quin","Rafe","Sela","Tam","Uma","Vio","Wren","Yara","Zev","Noor","Ravi","Sana","Teo","Ila"],
+ ["Pip","Fizz","Tilly","Bramble","Nib","Poppy","Sprig","Mirlo","Tansy","Lumen","Puddle","Button","Fennel","Dew"],
+ ["Alaric","Bryn","Cassian","Dax","Elara","Garrick","Isolde","Kael","Lyra","Roderic","Sable","Torin","Vesna","Orin"],
+ ["Mabel","Otto","Hazel","Nell","Bertie","Flora","Gus","Winnie","Pim","Doris","Alma","Silas"],
+ ["Bongo","Zuzu","Giggles","Wobble","Noodle","Pickle","Squish","Bonkers","Fizzbop","Toot","Mango","Dibble"]);
+
+const LAST=tb(
+ ["Ashdown","Bellweather","Copperfield","Dune","Emberly","Fairwind","Golding","Holloway","Inkwell","Juniper","Kettleby","Larkin","Moss","Nightingale","Oakheart","Petal","Quill","Reed","Stonebrook","Thistlewood","Underhill","Vale","Whitlock","Yarrow","Zephyr"],
+ ["Teapot","Buttonworth","Crumble","Featherby","Gigglewick","Marbles","Puddle","Sparkletoe","Tumble","Whimsy","Pebble","Bramble"],
+ ["Ironvale","Stormrider","Brightshield","Ashbourne","Dawnblade","Highmere","Grimward","Silverhollow"],
+ ["Warmth","Hearth","Butterworth","Applewood","Sleepy","Honeywell","Candlewick","Softstep"],
+ ["Banana-Peel","Wobblebottom","Snort","Dibble","Fizzlebang","Oops","Noodle","Splat"]);
+
+const EPITHET=tb(
+ ["the Curious","the Unhurried","Keeper of Small Things","Friend of Birds","Who Asks Why","the Patient","Twice-Returned","the Lantern-Bearer","of the Green Door","the Quietly Kind","the Good Neighbour","Who Remembers"],
+ ["the Sparkling","the Slightly Lost","of the Teacup","the Button-Saver","the Humming","of Nine Pockets"],
+ ["the Unshaken","the Steadfast","Shield of the Valley","the Far-Walker","the Flame-Kept","the Oathbound"],
+ ["the Warm","the Steady","of the Hearth","the Soup-Maker","the Listener","the Early Riser"],
+ ["the Accidentally Famous","the Extremely Confident","of the Wrong Hat","the Loud","the Three-Legged Race Champion"]);
+
+const HOUSE=tb(
+ ["House Thistlewick","House Marrow","House Quill","House Ashdown","House Golding","House Vale","House Kettleby","House Underhill"],
+ ["House Teapot","House Button","House Featherby","House Marmalade"],
+ ["House Ironvale","House Stormrider","House Brightshield","House Dawnblade"],
+ ["House Hearth","House Applewood","House Candlewick","House Honeywell"],
+ ["House Wobblebottom","House Snort","House Fizzlebang","House Oops"]);
+
+const MOTTO=tb(
+ ["Small hands, long memory.","We keep what others forget.","Ask twice, then help.","A door is a promise.","Slow is still forward.","We feed whoever arrives.","Nothing borrowed, nothing broken."],
+ ["Never trust a quiet kettle.","Buttons before glory.","We are late, but cheerful."],
+ ["We hold the line, then we hold the door.","First to rise, last to leave.","The valley remembers."],
+ ["There is always enough.","Come in, the soup is on.","Warm hands, warm house."],
+ ["We meant to do that.","Loudly, and with confidence.","At least it was funny."]);
+
+const ROLE=tb(
+ ["Innkeeper","Map-seller","Bell-ringer","Herbalist","Cartwright","Archivist","Ferry-keeper","Toymaker","Baker","Lantern-keeper","Bee-keeper","Storyteller","Well-keeper","Bookbinder","Weather-watcher"],
+ ["Tea-brewer","Button-collector","Kite-maker","Cloud-reader","Puddle inspector","Dream-archivist"],
+ ["Scout","Shield-bearer","Trail-warden","Beast-tender","Watch-captain","Standard-bearer"],
+ ["Cook","Gardener","Knitter","Beekeeper","Librarian","Caretaker"],
+ ["Assistant to the Assistant","Professional Napper","Chief Bubble Officer","Reluctant Hero","Sandwich Scientist"]);
+
+const PERSONALITY=tb(
+ ["Speaks fast, thinks faster still.","Answers questions with better questions.","Treats every stranger like a returning friend.","Notices the one detail everyone else walked past.","Has never once been on time, and is never once missed.","Says the true thing quietly, then changes the subject.","Keeps a running list of things worth being happy about.","Argues with maps. Usually wins."],
+ ["Giggles at the exact wrong moment.","Narrates their own life under their breath.","Believes every problem is a puzzle with a friendly solution.","Collects tiny objects and enormous opinions.","Is convinced they are invisible when they stand still."],
+ ["Unshakably calm in a storm, visibly nervous at a party.","Gives orders like suggestions and suggestions like orders.","Would rather carry the heavy thing than talk about it.","Counts exits without meaning to.","Laughs loudest at the worst jokes, on purpose."],
+ ["Offers food before names.","Remembers how you take your tea from one meeting ago.","Speaks slowly because they are actually thinking.","Will not sit while a guest is standing.","Keeps the fire going and the conversation gentle."],
+ ["Extremely confident about things they invented.","Starts sentences and then invents the ending.","Considers napping a martial art.","Will trade anything for a slightly better rock."]);
+
+const QUIRK=tb(
+ ["Greets the dead before greeting the living.","Carries a spoon everywhere, for emergencies.","Hums the same four notes when nervous.","Draws a small circle on every door they pass.","Always has one wet sleeve.","Names their possessions out loud.","Refuses to walk on the cracks.","Keeps a pocket of breadcrumbs for birds they have not met yet."],
+ ["Wears a different hat for each mood, and has many moods.","Sneezes in twos, then apologises to the second one.","Only tells the truth before breakfast.","Talks to plants using their full names.","Keeps a jar of 'important air'."],
+ ["Sharpens a knife they never use.","Stands when someone says the word 'oath'.","Salutes magpies.","Keeps a stone from every place they have slept."],
+ ["Knits while listening, and the knitting tells you how it is going.","Sets an extra place at every table.","Waters the furniture.","Hums while sweeping, badly."],
+ ["Wears socks on their hands 'for grip'.","Can only count to twelve and is very proud of it.","Has a favourite spoon and will describe it."]);
+
+const MOTIVATION=tb(
+ ["Trying to outlive their grandfather's enemies.","Paying off a debt nobody will explain.","Keeping a promise made to someone who is gone.","Proving the family wrong, quietly.","Making sure the next generation has it easier.","Finishing a map their mother started.","Being remembered for one good thing, not many small ones."],
+ ["Finding the other half of a very specific song.","Getting their name into a story.","Owning the largest teapot in the region."],
+ ["Holding a border that has already been crossed.","Earning a name worth passing on.","Keeping a valley alive until help arrives."],
+ ["Keeping the family business open one more winter.","Making the house feel like a home again.","Seeing every grandchild learn to read."],
+ ["Winning an argument nobody else remembers starting.","Becoming legendarily famous for something small."]);
+
+const WANT=tb(
+ ["To trade a confession for protection.","A quiet hour and a locked door.","Someone to take the night watch, just once.","To be told the truth about their own family.","A way out that does not embarrass anyone.","To hear the song again, even badly sung.","Permission to stop pretending everything is fine.","One honest answer from someone who never gives them."],
+ ["To find where the music goes when it stops.","A friend who will not repeat what they hear.","To hold the biggest bubble ever made."],
+ ["To be sent somewhere that matters.","A blade that does not humiliate its owner.","To bring everyone home, this time."],
+ ["A full house at dinner.","Their old climbing tree back.","A letter from someone who never writes."],
+ ["A sandwich with the crusts cut off, in a specific shape.","To be taken seriously for exactly one afternoon."]);
+
+const SECRET=tb(
+ ["Is collecting the party's secrets one by one.","Has been living under a name that is not theirs.","Owes money to someone very polite and very patient.","Can read the old script, and has told no one.","Is the last living witness to something everyone agrees never happened.","Keeps a door locked that has no room behind it.","Wrote the anonymous letter everyone is trying to trace.","Is related to the person they publicly despise."],
+ ["Is a retired adventurer who once wrestled a cloud.","Keeps a baby dragon in the teapot.","Can understand what cats are whispering about.","Is three children in one very long coat."],
+ ["Was on the other side of the last war, and switched.","Buried something under the chapel and thinks about it daily.","Has a claimant's seal hidden in their boot."],
+ ["Has been feeding a neighbour who pretends not to need it.","Is the one who broke the good cup, years ago, and never said.","Secretly wrote the book everyone praises."],
+ ["Is not a real doctor. Is, however, a real duck.","Invented a holiday and it caught on."]);
+
+const BOND=tb(
+ ["Will help the party, but only if they never mention it aloud.","Owes the party one favour and is keeping count.","Trusts one member of the party completely, and is wrong to.","Wants to travel with them and is waiting to be asked.","Blames the party for something they did not do, and knows it.","Is testing whether they are worth the trouble."],
+ ["Has already decided the party are their new best friends.","Is writing a story about the party and needs it to be interesting."],
+ ["Would follow the party into anything, and worries about that.","Has sworn an oath to a party member and will not explain why."],
+ ["Will feed the party at every opportunity.","Offers a spare room, no questions, no rent."],
+ ["Challenges the party to a rematch at something ridiculous."]);
+
+const LOOK=tb(
+ ["Ink-stained cuffs and a coat too good for the work.","A braid with three small brass rings in it.","Boots repaired so many times they are mostly repair.","A scarf that belonged to someone important.","Spectacles with one lens slightly fogged, permanently.","A belt of tiny labelled pouches.","Sunburn in the shape of a hat brim.","A satchel that is heavier than it looks."],
+ ["A hat that is clearly two hats.","Sleeves rolled up over a very formal shirt.","Pockets full of mismatched buttons."],
+ ["A scar across one eyebrow, worn like a decoration.","A cloak pinned at the shoulder with a broken badge.","Gloves with the fingers cut off."],
+ ["A apron with a hundred pockets.","Warm wool everything, even in summer."],
+ ["One boot, one slipper, no explanation.","A cape made from a tablecloth."]);
+
+const VOICE=tb(
+ ["Low and unhurried; makes you lean in.","Bright, quick, and slightly out of breath.","Formal words in a friendly mouth.","A storyteller's rhythm, with pauses in the right places.","Very quiet, so everyone else stops talking.","A laugh that arrives before the joke."],
+ ["Sing-song, and they know it.","Three tones: whisper, gossip, announcement."],
+ ["Carries across a courtyard without shouting.","Clipped, careful, and warmer than it sounds."],
+ ["Soft, with a smile inside it.","Slow, and full of small kind words."],
+ ["Extremely loud, entirely unaware.","Narrates sound effects for their own actions."]);
+
+/* ---- factions ---- */
+const F_GOAL=tb(
+ ["Monopolise a crucial resource.","Keep a road open that everyone else has given up on.","Buy back a family name.","Make the town forget a scandal.","Own every well in the valley.","Get a seat at a table they were never invited to.","Turn a festival into a permanent institution.","Map the one place no one has mapped."],
+ ["Collect every story ever told in the valley.","Own the only honest bakery.","Become the loudest guild in the market."],
+ ["Hold a pass through the winter.","Recover a standard lost in the last war.","Unite three houses under one banner."],
+ ["Make sure no child goes hungry this winter.","Keep the library open, whatever it costs.","Rebuild the bridge before the rains."],
+ ["Win the annual pie contest, permanently.","Become legally recognised as a profession."]);
+
+const F_METHOD=tb(
+ ["Unbroken tradition and repetition.","Quiet favours, repaid loudly.","Careful paperwork and a very good lawyer.","Marriage, mostly.","Buying the people who cannot be persuaded.","Being the only ones who will do the unpleasant job.","Generosity with strings attached.","Never lying, and never telling the whole truth."],
+ ["Sending very polite letters until people give in.","Hiring the best cooks in the region.","Holding a festival nobody can refuse."],
+ ["Drills at dawn, every dawn.","Patrols that are seen more than they are needed.","Oaths sworn in public, kept in private."],
+ ["Showing up with soup and no agenda.","Remembering everyone's birthday.","Being the last to leave after the work is done."],
+ ["Challenges, dares, and increasingly elaborate wagers.","Claiming things first and explaining later."]);
+
+const F_RESOURCE=tb(
+ ["A fortified base no one can crack.","A warehouse of things nobody else thought to keep.","A debt owed by every important family in town.","The only working printing press for a hundred miles.","A bloodline that can open a particular door.","A network of children who see everything.","Three ships and a very old map.","The keys to the winter granary."],
+ ["A cellar of very old, very good tea.","The only flock of messenger pigeons that actually return."],
+ ["A company of veterans who never disbanded.","A forge that has not gone cold in ninety years."],
+ ["A kitchen that can feed two hundred at short notice.","A garden that grows everything."],
+ ["An unlimited supply of identical hats.","A shed of questionable but functional inventions."]);
+
+const F_RIVAL=tb(
+ ["A splinter faction that broke away.","The family's own younger generation.","A rival with better manners and worse intentions.","The guild they used to belong to.","A neighbour who wants the same road, for the same reason.","The person they put in power, who stopped listening.","Their own founder, still alive, still certain."],
+ ["A rival bakery two streets over.","A cousin who tells the story better."],
+ ["A commander who won the same battle differently.","A claimant with a better seal and no army."],
+ ["A committee.","A landlord with plans for the garden."],
+ ["A rival who has already won and will not shut up about it."]);
+
+const F_SECRET=tb(
+ ["The resource was never theirs to sell.","The founder's name belongs to someone else.","They are already bankrupt, and the paperwork is a performance.","The rival is a member, and always has been.","Their base sits on top of something older.","They made the scandal they claim to be cleaning up.","The oath they swear is a translation, and not a good one."],
+ ["The tea is not from where they say it is.","The bakery's secret is a very ordinary brick."],
+ ["The standard is a replica; the real one is buried.","The alliance is a bluff with excellent lighting."],
+ ["Their generosity is funded by one very guilty person.","The library's rarest book is a forgery."],
+ ["The pie recipe came from a rival's bin.","They are not actually a guild."]);
+
+const F_QUIRK=tb(
+ ["Every meeting begins with a toast to someone random.","Members wear one glove, always the same hand.","No one is allowed to say the founder's name aloud.","They settle disputes with a board game.","Every contract is signed in green ink.","They keep a chair empty for a member who never comes.","The youngest member always speaks first.","They end every sentence with 'and so it goes'."],
+ ["They communicate entirely through tea strength.","The minutes are written as poems."],
+ ["They begin every report with the weather.","Every member carries a spare bootlace."],
+ ["There is always cake, and it is always slightly burnt.","They sing while working, in a key nobody agrees on."],
+ ["Everyone has a nickname and no one remembers how they started.","They maintain a feud with a specific pigeon."]);
+
+const F_SIGN=tb(
+ ["A closed fist over an open bowl; motto: 'We hold what holds us.'","A key with no teeth; motto: 'Every lock was once a door.'","Nine small circles in a ring; motto: 'Counted, therefore kept.'","A fish swallowing a coin; motto: 'Fair trade, either way.'"],
+ ["A kettle with a crown; motto: 'Always pouring.'","A button sewn with gold thread; motto: 'Attached, not owned.'"],
+ ["A broken blade reforged; motto: 'What bends, returns.'","A tower with no door; motto: 'Held from within.'"],
+ ["A loaf and a lamp; motto: 'Enough, and light.'","A bowl with two spoons; motto: 'There is room.'"],
+ ["A duck wearing a hat; motto: 'No one saw that.'","Three hats stacked badly; motto: 'Roughly correct.'"]);
+
+const F_MEET=tb(
+ ["A back room of an inn that pretends not to have one.","The old granary, Tuesdays, after the lamps are lit.","A chapel with too many doors.","The third floor of a house that only has two."],
+ ["A bakery after closing, when the ovens are still warm.","The reading room of a library that is always 'closed'."],
+ ["The drill yard at dawn, weather be damned.","A ferry house on the cold side of the river."],
+ ["A kitchen with a long table.","A garden shed that is larger inside than out."],
+ ["Wherever the snack table is.","A treehouse with a strict password."]);
+
+/* ---- titles & hooks for people ---- */
+/* ============ data: places, encounters, creatures, quests ============ */
+
+/* ---- places ---- */
+const P_NAME=tb(
+ ["The Great Whispering Willow","Cloudberry Bakery and Treehouse Inn","The Crystal River Pebble Bar","Meadowsong Grotto","Stargazer's Hollow","The Clockwork Gnome Workshop","Mossy Boulder Castle","The Lantern Market","Nine Pockets Alley","The Sunken Library","Halfway Bridge","The Quiet Bell Tower"],
+ ["The Sleeping Teapot","The Puddle That Thinks","Button Hill","The Very Tall Cupboard","The Museum of Small Weather"],
+ ["The Old Watchtower","The North Gate","The Broken Standard","The Long Field","The Stone Stair"],
+ ["The Warm Kitchen","Granny's Garden","The Reading Nook","The Corner Bakery"],
+ ["The Wrong Turn","The Hat Museum","The Bottomless Puddle","Slightly Upside Down Hill"]);
+
+const P_FEATURE=tb(
+ ["Walls lined with glowing moss.","A rooftop balcony with spyglasses pointed at passing clouds.","A hearth fire that burns in three colours.","Bookshelves that reorganise themselves by mood.","An indoor stream that plays a different note at each stepping stone.","Doors that are slightly smaller than the people who use them.","A ceiling painted with a sky that is not the real one.","A bell that rings only when someone is thinking about you."],
+ ["A staircase that goes further than the house does.","A kettle that is always just about to boil.","Windows that show yesterday."],
+ ["A wall of shields, each with a name and no explanation.","A map table that has been repaired more than drawn on."],
+ ["A table that seats one more than you counted.","A window seat with someone else's book still on it."],
+ ["A door that only opens if you knock in rhythm.","A cupboard full of identical hats, labelled by size of head."]);
+
+const P_HAZARD=tb(
+ ["A sleeping guardian who demands a riddle or a belly rub.","A floor of spilled honey, still sticky from last week.","A bridge that requires a balanced hop-step.","A door that opens only to a polite greeting.","Corridors that repeat your compliments back, louder.","A flock of very opinionated geese.","A room that is always slightly too warm.","A locking mechanism that respects only honesty."],
+ ["A conversation you cannot leave without being rude.","A shelf that rearranges when you look away."],
+ ["A drill that starts the moment you enter.","A gate that must be held open by hand."],
+ ["A cat asleep on the only useful chair.","A tea that is hotter than expected, every time."],
+ ["A floorboard that makes a joke sound.","A bucket balanced with unreasonable confidence."]);
+
+const P_SECRET=tb(
+ ["Someone has been living here, quietly, for years.","There is a second map under the first.","The building was moved, stone by stone, from somewhere else.","One room is older than the rest, and colder.","The place is a memorial and nobody says so.","There is a door that appears only in rain."],
+ ["The house is bigger inside because it is trying very hard.","The owner has never seen the top floor."],
+ ["A treaty was signed here and everyone pretends it was elsewhere.","The stones were taken from a ruin nobody admits to."],
+ ["The previous owner left on purpose, and left everything.","There is a letter in the wall."],
+ ["The whole place was built to win a bet.","There is a room that exists only on Tuesdays."]);
+
+const P_WHO=tb(
+ ["A caretaker who has been here longer than the building.","Two children who insist they are allowed to be here.","A merchant packing up very slowly.","A scholar pretending to be a tourist.","A guard who would rather be doing anything else.","Someone who came in just before you and has not come out."],
+ ["A cat with a very clear sense of ownership.","A bird that repeats the last thing it heard."],
+ ["A veteran who does not volunteer their name.","A messenger who will not say who sent them."],
+ ["The owner's grandchild, in charge for the afternoon.","A neighbour with soup and questions."],
+ ["A person entirely covered in buttons.","A duck. It is unclear whether this is normal."]);
+
+/* ---- towns ---- */
+const TOWN_NAME=tb(
+ ["Ashford","Bellhollow","Copperbridge","Dunmoor","Emberwick","Fairwater","Golding","Hollowmere","Inkford","Juniper Cross","Kettleby","Lark's Rest","Mossgate","Nightingale","Oakheart","Petalford","Quill's End","Reedham","Stonebrook","Thistlewood","Underhill","Vale","Whitlock","Yarrow","Zephyr's Reach"],
+ ["Teapot Green","Button Bay","Puddlewick","Crumble","Giggleford","Marbles"],
+ ["Ironhold","Stormgate","Brighthelm","Ashbourne","Dawnwatch"],
+ ["Hearthstone","Warmwell","Butterbrook","Applewood"],
+ ["Wobbleton","Snortville","Dibble's Crossing","Oops"]);
+
+const TOWN_QUIRK=tb(
+ ["Every street is named after a smell.","The town clock is eleven minutes fast, on purpose.","Nobody locks a door, but everybody locks a cupboard.","There are two mayors and they agree on nothing.","The market opens at dawn and closes when the bread runs out.","Every visitor is given a nickname before they give their name."],
+ ["The town is painted three times a year, in whatever colour is cheapest.","Everyone owns the same hat."],
+ ["The walls are older than the town and nobody mentions it.","There is a standing bet about the weather."],
+ ["Dinner is a town-wide event on Thursdays.","The library has more chairs than books."],
+ ["There is a statue of something no one can identify.","The town has been 'about to win' a competition for nine years."]);
+
+const TOWN_TROUBLE=tb(
+ ["The well has started tasting of something nobody will name.","A bridge is closed and the detour costs money.","Two families have stopped speaking, and the market has split down the middle.","A new tax nobody can explain.","Something is taking the washing at night.","The festival committee has run out of ideas and is pretending otherwise."],
+ ["The town's only kettle has gone missing.","Everyone has started dreaming the same dream."],
+ ["A garrison was withdrawn and no one will say why.","A banner disappeared from the hall."],
+ ["The baker is retiring and will not train a successor.","The roof of the hall is failing."],
+ ["The annual contest has been won by the same person nine times.","A goat has been elected to the council."]);
+
+const TOWN_LANDMARK=tb(
+ ["A bridge with a house on it.","A bell tower that leans, deliberately.","A square of nine stones and one empty space.","A tree that is older than the town and twice as opinionated.","A fountain that has never worked and is loved anyway.","A hall with a door too big for its building."],
+ ["A clock with three hands and no numbers.","A shop that only sells one thing."],
+ ["A gate that has never been closed.","A monument to a battle with two names."],
+ ["A bakery with a queue at six in the morning.","A garden with a bench that is always warm."],
+ ["A crooked tower that is taller on the inside.","A signpost pointing nowhere, maintained daily."]);
+
+const TOWN_CUSTOM=tb(
+ ["Bread is broken, never cut.","You must bring a small gift on your second visit.","Names are given at the door, stories at the table.","Nobody walks on the left side of the bridge.","A candle is left burning for travellers.","The youngest person at the table serves the oldest."],
+ ["Every Wednesday is 'almost a holiday'.","You must compliment the hat."],
+ ["The watch salutes anyone carrying tools.","A stranger is asked three questions before being helped."],
+ ["There is always a spare place set.","Soup is served to whoever is at the door at six."],
+ ["Every argument is settled by a foot race.","It is considered rude to be early."]);
+
+/* ---- encounters ---- */
+const E_WHO=tb(
+ ["A young dragon practising smoke rings shaped like flowers.","A philosophical turtle carrying a small library on its shell.","A troupe of acrobatic foxes putting on a shadow show.","A cloud elemental looking for someone to play tag.","A mountain troll who bakes sourdough and will not stop talking about it.","A very lost royal cartographer.","A bee-keeper with too many bees and no veil.","A small golem made of library shelves."],
+ ["A hat salesman who insists every hat is the same hat.","A puddle spirit with strong opinions about rain."],
+ ["A scout with a wounded shoulder and too much pride.","A duelist looking for a reason not to fight."],
+ ["A grandmother with a handcart and eleven pies.","A child who has run away for the afternoon."],
+ ["A knight in full armour, riding a very small donkey.","Three geese in a trench coat, badly disguised."]);
+
+const E_WHAT=tb(
+ ["Stuck in a blackberry bush and too proud to ask.","Looking for a worthy opponent for a riddle duel.","Has lost a lucky thimble in the stream.","Is setting up a picnic and inviting everyone to join.","Is counting falling stars and losing track.","Has been following the party for an hour, badly.","Is trying to return something they found and cannot find the owner.","Is arguing with a signpost and losing."],
+ ["Is testing whether the party are 'the sort of people'.","Has accidentally become the leader of something."],
+ ["Is guarding a bridge that nobody needs guarded.","Is waiting for someone who is not coming."],
+ ["Is on the way to a wedding and has lost the ring.","Is trying to deliver a pie that is still warm."],
+ ["Is attempting a world record and would like a witness.","Has mistaken the party for someone famous."]);
+
+const E_TERRAIN=tb(
+ ["A meadow of tall grass that moves the wrong way.","A ford where the water runs uphill for a few steps.","An orchard nobody prunes and everybody harvests.","A pass with wind that carries voices.","A flooded cellar with a dry path through it.","A rooftop garden above a market."],
+ ["A lane between hedges taller than houses.","A field of flowers that close when you look."],
+ ["A ridge with old signal fires, unlit.","A ditch that was once a trench."],
+ ["A kitchen garden with a bench.","A courtyard with washing on the line."],
+ ["A very small bridge over a very large puddle.","A field where someone has drawn a maze in the grass."]);
+
+const E_MOOD=tb(
+ ["Warm and slightly too quiet.","Bright, busy, and about to go wrong.","Patient, like something has been waiting.","Excited in the way that spreads.","Tense in the way that makes people polite.","Sad, but handling it well."],
+ ["Silly, and escalating.","Soft, like the light before rain."],
+ ["Grim, and held together by discipline.","Cold, and honest about it."],
+ ["Cosy, with room for one more.","Slow, in the best way."],
+ ["Chaotic, but in a friendly direction.","Suspiciously calm."]);
+
+const E_STAKE=tb(
+ ["If it goes badly, someone loses something they cannot replace.","If it goes well, the party earns a friend for life.","The outcome decides who gets to use the road this winter.","Someone will be embarrassed in public either way.","A promise made long ago will be kept or broken today.","The party's reputation will arrive somewhere before they do."],
+ ["If it goes badly, the cake is ruined.","Someone will have to admit they were wrong."],
+ ["The wrong person will be blamed.","A door closes that will not reopen."],
+ ["A child will be disappointed.","A guest will leave without saying goodbye."],
+ ["Someone will have to wear the hat.","A record will be set, or a story exaggerated."]);
+
+const E_RESOLVE=tb(
+ ["Talk: they want to be persuaded, but they want it to be their idea.","Trick: a small, harmless deception ends it cleanly.","Tussle: a contest of strength where nobody actually gets hurt."],
+ ["Share: the fastest way through is to give something away.","Play: turn it into a game and let them win.","Listen: they have been waiting for someone to ask."],
+ ["Challenge: meet them on their own terms, formally.","Escort: the real problem is getting them somewhere safe.","Witness: they need someone to see what happened."],
+ ["Feed: food solves more than it should.","Fix: repair the thing and the rest follows.","Wait: patience is the whole solution."],
+ ["Distract: create a better spectacle.","Bargain: trade something ridiculous but fair.","Join in: the only way out is through."]);
+
+const E_GIFT=tb(
+ ["A sparkly badge of friendship and a shortcut on a map.","A batch of warm honey cookies and a heartfelt thank you.","A song they will hear again at the worst possible moment.","A small animal companion for the rest of the day.","A favour owed, formally, in writing."],
+ ["A button that is 'definitely lucky'.","The recipe, but not the secret."],
+ ["A token that opens one door, once.","A name to drop in the right place."],
+ ["A standing invitation to dinner.","A cutting from the garden."],
+ ["A trophy with the wrong name on it.","A hat. It does not fit."]);
+
+/* ---- bestiary ---- */
+const C_NAME=tb(
+ ["Mossback Lanternbeast","Thistle-Crowned Hopper","Cloud-Kite Serpent","Pebbleback Grazer","Bell-Mouthed Burrower","Glasswing Drifter","Nine-Note Nightjar","Kettle Crab","Dandelion Warden","Little Thunder"],
+ ["Puddle Mimic","Button Beetle","Teacup Squid","Yawning Moth"],
+ ["Ridgeback Sentinel","Storm-Tailed Hawk","Ironfoot Ram","Dawn-Horned Stag"],
+ ["Hearth Cat","Woolback Sheep","Cellar Toad","Sleepy Dormouse"],
+ ["Wobble Goose","Hat Mimic","Sock Gremlin","Extremely Large Hamster"]);
+
+const C_LOOK=tb(
+ ["A body of packed moss and river stone, lit from inside by something patient.","Long legs, a round body, and a crown of thistles that turns with its mood.","A ribbon of pale scales that swims through air rather than water.","A boulder-shaped grazer with soft eyes and an unreasonable number of pockets."],
+ ["Entirely made of the last thing it ate, plus one button.","A cup-shaped body with six curious tentacles."],
+ ["Armoured in plates of old shield-metal, worn smooth.","Feathers like knife-edges, folded neatly when calm."],
+ ["Fur the temperature of a fresh loaf.","Wool so thick it has its own weather."],
+ ["A goose. Just a very large goose. With a hat.","A hamster the size of a dog and twice as confident."]);
+
+const C_TEMPER=tb(
+ ["Curious, gentle, and completely unafraid of people.","Territorial, but easily flattered.","Playful in short bursts, then asleep for an hour.","Patient enough to outwait a mountain."],
+ ["Offended by everything, attached to nothing.","Cheerful, sticky, and impossible to discourage."],
+ ["Disciplined, watchful, and secretly fond of routine.","Proud, and responds well to formality."],
+ ["Loyal to one household and politely suspicious of everyone else.","Sleepy, warm, and willing to be a pillow."],
+ ["Aggressive about snacks and nothing else.","Convinced it is a much smaller creature."]);
+
+const C_TRICK=tb(
+ ["Blows a ring of warm air that makes every loose page in the room turn at once.","Repeats the last sentence it heard in a completely different voice.","Can make itself exactly the colour of whatever is behind it, badly.","Stamps one foot and every puddle in thirty paces ripples."],
+ ["Eats a thing and then produces a perfect copy of it, slightly wrong.","Sneezes a small, harmless spark."],
+ ["Sounds a note that makes metal ring in sympathy.","Can hold perfectly still for so long that people forget it is there."],
+ ["Purrs at a frequency that makes bread rise faster.","Always lands on its feet, including when thrown."],
+ ["Can open any cupboard, and will.","Honks with the authority of a much larger animal."]);
+
+const C_WEAK=tb(
+ ["Cannot resist a compliment spoken in its own language.","Falls asleep if you hum four specific notes.","Will not cross running water, and is embarrassed about it.","Melted by ordinary table salt, and knows it."],
+ ["Cannot resist tidying.","Will follow a trail of buttons anywhere."],
+ ["Must answer a formal challenge, even a silly one.","Blind in one eye and pretends otherwise."],
+ ["Will not leave a warm hearth.","Cannot resist being brushed."],
+ ["Allergic to being ignored.","Defeated by a closed door and a firm no."]);
+
+const C_BEFRIEND=tb(
+ ["Offer it something it has never seen, and let it keep it.","Sit still long enough that it decides you are furniture.","Fix something it depends on and leave before it can thank you."],
+ ["Trade it a better button.","Laugh at its joke, even the bad one."],
+ ["Salute it, formally, and wait.","Give it a job worth doing."],
+ ["Feed it something warm.","Leave the door open."],
+ ["Pretend not to notice it.","Give it a hat."]);
+
+/* ---- quests ---- */
+const Q_PATRON=tb(
+ ["A nervous innkeeper with a locked cellar.","A child who is absolutely certain about something.","A retired soldier who will not come inside.","A merchant with too many guards and no cargo.","A scholar who has run out of adjectives.","A neighbour who insists this is not their business."],
+ ["A hat salesman with a missing hat.","A puddle spirit who has lost its reflection."],
+ ["A captain with twelve people and no orders.","A messenger who arrived too late."],
+ ["A grandmother with a list and no time.","A baker who cannot leave the oven."],
+ ["A goose. It has a document."]);
+
+const Q_HOOK=tb(
+ ["A local instrument has gone missing, and the festival is tomorrow.","The lanterns have drifted up into the high branches.","A glowing key washed up by the river, and it is starting to hum.","The bridge's guardian is refusing to work until someone tells it a story.","A map drawn by a clumsy squirrel points to a treehouse full of old games.","The meadow spirits are having a dance-off dispute and need fair judges.","Every clock in town is running backwards, politely.","A door has appeared in a wall that has no room behind it."],
+ ["The town's dreams have all gone to the same place.","A tea set has started setting itself for someone who never arrives."],
+ ["A patrol has not returned, and their fires are still burning.","A banner was found folded on a doorstep, clean."],
+ ["The soup has begun to taste of a place nobody has visited.","A child's drawing is coming true, one line at a time."],
+ ["A very serious goose is demanding a formal hearing.","Someone has stolen the 'Do Not Touch' sign."]);
+
+const Q_OBJ=tb(
+ ["Recover the thing before sunset without waking anything asleep.","Solve three riddles given by the keepers of the place.","Build something sturdy enough to protect what matters.","Follow the echoes to their source.","Escort someone nervous safely home.","Return something borrowed before the owner notices it is gone."],
+ ["Return the borrowed thing and apologise properly.","Convince two stubborn people to be in the same room."],
+ ["Hold a position until relief arrives.","Find out who gave the order."],
+ ["Bring everyone to the same table.","Make the house ready before the guests arrive."],
+ ["Win the contest by cheating only a little.","Find the hat and pretend it was never lost."]);
+
+const Q_OBSTACLE=tb(
+ ["Someone helpful is making it worse.","The direct route is closed for a reason nobody will explain.","A rival is solving the same problem, faster and louder.","The thing needed is owned by someone who will not sell.","The weather has opinions.","Every answer leads to a more interesting question."],
+ ["The instructions are in a language that is mostly punctuation.","The only witness is a bird."],
+ ["Orders contradict each other, and both are signed.","Half the group does not believe the mission is real."],
+ ["The oven is occupied.","Someone has already set the table, wrongly."],
+ ["A goose is blocking the door.","The map is upside down and nobody agrees on which way is up."]);
+
+const Q_DEADLINE=tb(
+ ["Before the clock in the square chimes twelve.","While the warm rain lasts.","Before the bread comes out of the oven.","Before the sun paints the sky pink.","Before the moon wakes up properly.","Before the tide turns."],
+ ["Before the kettle boils.","Before the shop opens."],
+ ["Before the relief column arrives.","At first light, no exceptions."],
+ ["Before the guests arrive.","Before the soup goes cold."],
+ ["Before anyone notices.","Before the second act."]);
+
+const Q_REWARD=tb(
+ ["A favour owed, in writing, by someone who keeps their word.","A map with one road on it that is not on any other map.","Something small and old that turns out to matter.","A standing invitation.","A name to drop, and the story to go with it."],
+ ["A very lucky button.","The good teacup, permanently."],
+ ["A badge, a title, and the paperwork to prove it.","A place by the fire for as long as they need it."],
+ ["A key to the pantry.","A room made up, whenever they pass through."],
+ ["A trophy with the wrong name, proudly displayed.","A hat that almost fits."]);
+
+const Q_TWIST=tb(
+ ["The thing they were sent to find was never lost.","The patron knows more than they are saying, and is afraid of the part they do not know.","Someone else has been solving the same problem for years.","The obstacle is the point.","The reward is a responsibility.","Two quests are the same quest approached from opposite ends."],
+ ["The missing thing has been in the patron's pocket all along.","Everyone involved is lying, but kindly."],
+ ["The order was a test, and they passed by disobeying.","The enemy is the person who signed the orders."],
+ ["The real deadline is emotional, not practical.","The thing everyone wants is not worth having."],
+ ["The goose was right.","It was a misunderstanding, and now it is a tradition."]);
+
+/* ---- magic items ---- */
+const I_NAME=tb(
+ ["Compass of the Friendliest Direction","Spectacles of Animal Whispering","Pouch of Infinite Warm Pebbles","Cloak of the Chameleon Butterfly","Teacup of Bottomless Cocoa","Feather of Floating Gently","Boots of Double-Bounce","Lantern of Starlight Guidance","Kettle of Held Conversations","Ring of Remembered Doors"],
+ ["Hat of Extremely Local Weather","Button of Minor Miracles","Jar of Borrowed Sunshine"],
+ ["Shield of the Second Chance","Blade of Polite Refusal","Standard That Will Not Fall"],
+ ["Blanket of Perfect Temperature","Spoon of Enough","Candle of Safe Return"],
+ ["Sock of Holding","Cup of Suspiciously Good Tea","Rock of Great Importance"]);
+
+const I_LOOK=tb(
+ ["Brass and river-glass, warm to the touch.","Old leather, re-stitched in three colours of thread.","Pale wood with a pattern that looks like a map until you try to read it.","Silver, tarnished everywhere except where a hand would hold it."],
+ ["Painted, badly, with great affection.","Mostly string."],
+ ["Steel with a maker's mark filed off and a new one scratched in.","Heavy enough that carrying it is the point."],
+ ["Wool, mended more than woven.","Simple, well used, and warm."],
+ ["Unidentifiable material with a confident label."]);
+
+const I_POWER=tb(
+ ["Points gently toward whoever has the best joke in the room.","Lets you understand the chatter of birds and squirrels.","Keeps you warm on the coldest night of the year.","Changes colour with your mood, accurately and inconveniently.","Produces a perfect hot drink whenever tapped twice.","Makes you as light as a dandelion seed for one minute."],
+ ["Finds any lost object, provided you describe it wrong.","Makes one small thing work properly, once a day."],
+ ["Turns a killing blow into a bruise, once.","Makes anyone who raises a weapon at you feel briefly embarrassed."],
+ ["Keeps a bed at exactly the right temperature.","Feeds one more person than you planned for."],
+ ["Holds up to nine impossible things.","Produces tea that is exactly what the drinker needs, not what they asked for."]);
+
+const I_DRAWBACK=tb(
+ ["Emits a soft chime whenever you walk on tiptoe.","Sneezes glitter whenever someone tells a pun.","Requires a compliment before it will work.","Glows pink whenever you tell a small lie.","Tickles your nose at the worst moment.","Remembers every promise you break."],
+ ["Only works if nobody is watching.","Attracts exactly one very persistent duck."],
+ ["Must be shown respect in front of witnesses.","Refuses to be drawn in anger."],
+ ["Will not leave the house.","Insists on being used for its stated purpose only."],
+ ["Answers questions with better questions.","Will not stop explaining how it works."]);
+
+const I_WANTS=tb(
+ ["To be given to someone who needs it more.","To be used for something it was not made for.","To be buried again, thank you.","To hear the story of how it was lost.","To be cleaned properly, once."],
+ ["To be admired loudly.","To be part of a hat."],
+ ["To be carried into one more battle.","To be given to a child."],
+ ["To be used every day.","To be mended by someone who cares."],
+ ["To be taken seriously.","To be left alone with the biscuits."]);
+
+/* ---- relics ---- */
+const R_FORM=tb(
+ ["A bell with no clapper","A key that is warm in the morning","A mirror that shows the room as it was yesterday","A cup that is always half full of something","A door handle with no door","A stone with a name worn off it"],
+ ["A jar labelled 'air'","A teacup with a hairline crack that has never spread"],
+ ["A standard with no emblem","A ring too large for any finger"],
+ ["A blanket with a corner embroidered in someone's hand","A wooden spoon with a notch for every year"],
+ ["A hat that fits everyone badly","A rock that is 'important', according to the rock"]);
+
+const R_BOUND=tb(
+ ["Something patient lives in it and answers one question a year.","It remembers the last person who owned it, and occasionally speaks in their voice.","It holds a promise that was never completed."],
+ ["It is homesick, and would like to go back.","It is keeping a secret for someone who forgot to come back for it."],
+ ["It was made for a duty no one has claimed.","It is waiting for a specific hand."],
+ ["It is keeping a room warm that no longer exists.","It is holding a place at a table."],
+ ["It insists it is not a relic and finds the idea embarrassing.","It is doing something important and will not say what."]);
+
+const R_COST=tb(
+ ["It must be thanked, out loud, every time it is used.","It will only work for someone who has lost something.","Using it costs a memory, chosen by the relic."],
+ ["It must be fed.","It gets cold if ignored for a week."],
+ ["It must be carried openly, never hidden.","It must be cleaned after every use."],
+ ["It must be left at the door.","It requires a guest to be present."],
+ ["It must never be explained.","It demands an audience."]);
+
+const R_KEEPER=tb(
+ ["An archivist who has never touched it.","A child who found it and does not know what it is.","A priest who disagrees with what it says.","A collector who wants it for the shelf, not the use."],
+ ["A baker who keeps it by the oven for luck.","A neighbour who is 'looking after it' indefinitely."],
+ ["A soldier who was ordered to guard it and was never relieved.","A clerk who has filed it under the wrong year."],
+ ["A grandmother who inherited it and uses it daily.","A family that has forgotten why they keep it."],
+ ["A committee.","A goose."]);
+
+/* ---- lore ---- */
+const RUMOR=tb(
+ ["The old well grants one honest answer a year, and last year's answer was 'no'.","There is a room in the inn that is not on any floor plan.","The bell tower rings by itself when someone is lying in the square.","The ferryman has been the same age for thirty years.","The forest path moves, but only when you are not looking.","Someone has been paying the baker to leave one loaf out every night.","The library's oldest book has a page that is always blank.","A door in the wall opens only for people carrying something borrowed."],
+ ["The town has been dreaming the same dream, and nobody will describe it.","The pond is deeper on Tuesdays."],
+ ["The watch changes shifts two hours early, and no one has asked why.","A patrol came back with one more person than it left with."],
+ ["The soup recipe has been passed down wrongly, on purpose.","A spare place is set at every table for someone who never comes."],
+ ["The statue has been moved three times and always returns.","Someone is paying the geese."]);
+
+const RUMOR_TRUTH=tb(
+ ["True.","True, but not the way it is told.","False, and someone is maintaining the lie.","Half true: the details are right and the reason is wrong.","Nobody involved agrees on what happened."]);
+
+const OMEN_SIGN=tb(
+ ["A ring around the moon, thin as a thread.","Birds flying in a line that is not quite straight.","The kettle singing before the fire is lit.","Frost on one window and none on the others.","A dog that will not cross a particular threshold.","Bread that rises twice in one day.","A door that closes without a draft.","Two rainbows and no rain."],
+ ["A spoon standing upright in a cup.","Every clock in the house agreeing, briefly."],
+ ["A standard that will not stay furled.","A horse that refuses the north road."],
+ ["A candle that burns longer than it should.","A guest arriving exactly when expected."],
+ ["A chicken that has learned its own name.","A hat that will not stay on a hook."]);
+
+const OMEN_MEAN=tb(
+ ["Something is about to be returned.","A promise is about to be tested.","Someone is thinking about you, and is close.","A small kindness will have a large consequence.","The safe road is about to become the long one.","A door is about to open that was closed for a reason."],
+ ["Something lost will be found in the last place you look.","A guest is coming who will stay longer than planned."],
+ ["A warning that arrives too late to be a warning.","Someone will have to choose between duty and sense."],
+ ["A season is about to turn.","A house is about to be full."],
+ ["Something ridiculous is about to become important.","A bet is about to be settled."]);
+
+const NOTE_TEXT=tb(
+ ["'Do not move the third stone. The other two are fine.'","'I have taken the map. I have not taken the money. Ask me why.'","'If you are reading this, the door worked. If you are reading this twice, run.'","'We agreed: no one goes down after dark. I went down. It is fine. It is not fine.'","'The bell is not for danger. The bell is for visitors. Danger has its own sound.'","'Tell them I found the room. Tell them it was empty. Do not tell them what was in it.'"],
+ ["'The kettle is a liar. Trust the cups.'","'I have hidden the good biscuits. Do not look behind the flour.'"],
+ ["'The order was forged. I have the real one. I am not giving it to you until you tell me who sent you.'","'We held the bridge. Nobody came. I am writing this so someone knows we were there.'"],
+ ["'The recipe is wrong on purpose. If you change the second line, it works. If you change the third, it will not.'","'I have set a place for you. I know you will not come. The table looks better this way.'"],
+ ["'I have invented a holiday. You are invited. It is tomorrow. Bring a hat.'","'The goose knows. Ask the goose.'"]);
+
+const NOTE_AUTHOR=tb(
+ ["Someone who expected to be back before morning.","A person writing to a version of you they have not met.","A clerk with excellent handwriting and poor judgment.","A child, spelling everything phonetically.","Someone very tired and very honest."],
+ ["A person who has never met a rule they liked.","A self-appointed historian of small things."],
+ ["A soldier who was told not to write anything down.","An officer writing an official version."],
+ ["A parent leaving instructions for the morning.","A neighbour being helpful."],
+ ["A person who thinks very highly of their own plan.","The goose, somehow."]);
+
+const SIGIL_MEAN=tb(
+ ["A promise kept in a place with no witnesses.","A door that remembers everyone who has used it.","A debt that will be paid in stories.","A warning to those who arrive uninvited.","A mark of safe passage through one valley.","A name that is not spoken, only drawn."],
+ ["A small luck, borrowed.","A welcome that outlasts the guest."],
+ ["An oath that binds two houses.","A claim staked and not yet defended."],
+ ["A household under a gentle protection.","A table that will always have room."],
+ ["A prank of considerable age.","A claim of ownership over something absurd."]);
+
+const SIGIL_NAME=tb(
+ ["The Kindled Knot","The Ninefold Door","The Quiet Hand","The Long Water","The Waking Star","The Held Bridge","The Salt Circle","The Open Bowl"],
+ ["The Teacup Rune","The Button Mark","The Puddle Sign","The Hat Sigil"],
+ ["The Iron Vow","The Broken Spear","The Watchful Eye","The Standing Stone"],
+ ["The Hearth Mark","The Full Table","The Warm Threshold"],
+ ["The Questionable Seal","The Very Official Stamp"]);
+
+/* ---- world ---- */
+const REALM_NAME=tb(
+ ["The Verdant Hollow","The Long Valley","The Nine Reaches","The Amber Coast","The Quiet Marches","The High Green","The Broken Shore","The Lantern Isles"],
+ ["The Teapot Principality","The Hundred Pockets","The Soft Hills"],
+ ["The Iron Marches","The Storm Pass","The North Reach"],
+ ["The Hearthlands","The Orchard Counties"],
+ ["The Principality of Almost","The Grand Duchy of Oops"]);
+
+const REALM_LAND=tb(
+ ["River valleys folded into chalk hills, with one road that goes anywhere.","Terraced fields, cold springs, and forests that have never been cut.","A coast of black stone and pale sand, with islands you can almost walk to.","High meadows that flood once a year and are beautiful for it."],
+ ["Hills that are taller inside than they look.","A country where every valley has its own weather."],
+ ["A pass that is only open by agreement.","Broken ground, good for defence and bad for farming."],
+ ["Orchards, walled gardens, and very old lanes.","A wide plain with a river through the middle of it."],
+ ["A land shaped like a question mark.","Mostly hills, mostly fine."]);
+
+const REALM_PEOPLE=tb(
+ ["Farmers, ferrymen, and one family that has been keeping records since before anyone can read them.","Three towns that dislike each other politely and intermarry constantly.","A diaspora that keeps returning, one generation at a time.","Clans that share a language and disagree about everything else."],
+ ["People who name their houses and their boats, and sometimes their spoons.","A population that considers itself extremely normal."],
+ ["Frontier families, garrison towns, and a lot of people who remember a different border.","Veterans, and the people who feed them."],
+ ["Large families in small houses, and small families in large ones."],
+ ["People who are very proud of a thing that is not actually true."]);
+
+const REALM_WONDER=tb(
+ ["A library that lends only to people who return things.","A bridge that appears at low tide and is claimed by three villages.","A tree that flowers in the colour of the weather.","A bell you can hear in the next valley, but only if you are homesick."],
+ ["A shop that sells exactly what you forgot to buy.","A hill where echoes arrive before the sound."],
+ ["A fortress that has never been taken and has never been useful.","A road built by an army that never came."],
+ ["A kitchen that has fed every traveller for two hundred years.","A garden that grows something different every spring."],
+ ["A statue of a hero nobody can name, in a pose nobody can explain.","A town that has won an award it invented."]);
+
+const REALM_TROUBLE=tb(
+ ["Two heirs, one seal, and a very patient lawyer.","A river is changing course and taking the border with it.","The records do not match the stories, and both are official.","A resource everyone needs is controlled by someone nobody likes."],
+ ["The market has split into two markets.","A tradition is about to be broken by someone who loves it."],
+ ["The garrison is owed three years of pay.","A road has been closed by a neighbour with a good reason."],
+ ["The young people are leaving and the old people understand why.","A roof that matters is failing."],
+ ["An argument about a fence has become a matter of principle.","The festival has become competitive."]);
+
+const REALM_RULER=tb(
+ ["A young ruler with good instincts and no advisers worth the name.","An old ruler who has outlived every rival and is bored.","A regent holding the seat for a child who may not exist.","A council that calls itself temporary."],
+ ["A ruler elected by lot, and surprisingly good at it.","A ruler who inherited the job and the hat."],
+ ["A commander who took the seat and has not sat down since.","A claimant with a better claim and worse manners."],
+ ["A matriarch who runs the place from her kitchen.","A mayor who genuinely enjoys the work."],
+ ["A ruler who won a bet. Nobody is sure which one."]);
+
+const FAITH_NAME=tb(
+ ["The Order of the Open Bowl","The Keepers of the Quiet Bell","The Long Walk","The Nine Lanterns","The Covenant of Salt and Bread"],
+ ["The Society of the Warm Kettle","The Church of Small Weather"],
+ ["The Watch","The Oathkeepers","The Standing Few"],
+ ["The Hearth Circle","The Order of the Spare Place"],
+ ["The Church of the Extremely Specific Blessing","The Order of the Hat"]);
+
+const FAITH_BELIEF=tb(
+ ["Every guest is a test and every test is a gift.","What is remembered is not gone.","A promise is a physical object and can be broken like one.","The world is held together by small, repeated kindnesses."],
+ ["Nothing is lost that is looked for properly.","Warmth is a form of honesty."],
+ ["Duty is the shape love takes when it has to be useful.","The line must be held, and someone must hold it."],
+ ["There is always room for one more.","Feeding someone is a form of prayer."],
+ ["Precision is next to goodness.","A thing done badly is still a thing done."]);
+
+const FAITH_PRACTICE=tb(
+ ["A bell is rung once for each name spoken aloud that day.","Bread is broken, never cut, and the first piece goes to a stranger.","At dusk, each household sets one light in the window.","A promise made in the hall is repeated at the door."],
+ ["Tea is poured for anyone who sits down, whether or not they asked.","A small object is left on the doorstep for the house spirit."],
+ ["The watch is relieved in silence, by name.","A stone is carried from the old border to the new one."],
+ ["An extra place is laid at every table.","The youngest serves the oldest, and is thanked formally."],
+ ["A blessing is said for the exact thing that is happening.","A hat is removed indoors, for complicated reasons."]);
+
+const FAITH_SYMBOL=tb(
+ ["An open bowl with a closed hand above it.","A bell with no clapper.","A circle of nine dots, one larger.","A key with a broken tooth."],
+ ["A kettle with a flame beneath.","A cup with two handles."],
+ ["A spear held horizontally.","A stone with a line through it."],
+ ["A loaf with a candle in it.","A chair with a scarf on it."],
+ ["A hat on a hook.","A stamp that says 'probably'."]);
+
+const FAITH_FESTIVAL=tb(
+ ["The Night of Open Doors, when every house leaves its door ajar.","The Weighing, when promises are read aloud and judged.","First Bread, a festival of ovens and arguments.","The Long Walk, a pilgrimage of exactly one day."],
+ ["The Week of Small Weather, when nothing is planned.","The Great Kettle, which takes three days."],
+ ["The Muster, when names are read and answered.","The Turning, when the border stones are walked."],
+ ["Harvest Home, which lasts as long as the food does.","The Spare Place, when strangers are fed first."],
+ ["The Contest, rules unclear.","The Blessing of the Hat."]);
+
+const FAITH_FRICTION=tb(
+ ["Two orders share a shrine and disagree about the order of the words.","The festival has been commercialised and the elders are furious.","A practice meant for small villages is being applied to a city.","Someone has started performing the rite correctly, which is causing problems."],
+ ["The kettle is being used for the wrong kind of tea.","A schism over whether the cup is refilled clockwise."],
+ ["A new commander wants the old prayers replaced with orders.","The oath is being sworn to the wrong thing."],
+ ["A neighbour keeps setting an extra place and now expects everyone to.","The recipe has been changed and nobody will say by whom."],
+ ["A splinter group insists the hat should be worn at all times.","The stamp has been used on official documents."]);
+
+const DYN_RULER=tb(
+ ["A ruler who won the seat and has been apologising ever since.","A ruler who is excellent at the job and terrible at the ceremony.","A ruler who has never left the capital and is quietly planning to.","A ruler whose best decision was made by someone else."],
+ ["A ruler who governs by asking everyone at once.","A ruler whose only formal power is opening the mail."],
+ ["A ruler who was a soldier first and a ruler by accident.","A ruler who keeps a list of everyone who doubted them."],
+ ["A ruler who rules from the kitchen table.","A ruler who inherited a debt and a garden."],
+ ["A ruler who is technically a placeholder.","A ruler who has been re-elected eleven times by accident."]);
+
+const DYN_HEIR=tb(
+ ["An heir with good instincts and a terrible tutor.","An heir who would rather not, and has said so.","An heir nobody has met, and who is very real.","Two heirs, one title, and no precedent."],
+ ["An heir who has already packed.","An heir who is eleven and understands everything."],
+ ["An heir being raised by the people who will one day oppose them.","An heir whose claim rests on a document in a wall."],
+ ["An heir with no interest in the seat but strong opinions about the garden.","An heir everyone likes, which is suspicious."],
+ ["An heir who won the title in a raffle.","An heir who is a goose. Legally."]);
+
+const DYN_GRUDGE=tb(
+ ["Their grandfather's enemies are still being outlived, one by one.","A marriage was refused, and the refusal was recorded.","A debt was forgiven publicly and remembered privately.","A border stone was moved four feet in the night."],
+ ["A recipe was stolen and improved.","A favourite spoon was broken and mended badly."],
+ ["A relief column arrived a day late.","A standard was left on the field."],
+ ["A will was read incorrectly and never corrected.","A room was promised and never given."],
+ ["A bet was lost and not paid.","The hat was worn by the wrong person."]);
+
+const DYN_SECRET=tb(
+ ["The house's founder was not who the portraits say.","The title is valid, and the claim behind it is not.","There is a third heir, and the family knows where they are.","The grudge is based on a misunderstanding nobody can afford to correct."],
+ ["The house has been paying rent on a property it owns.","The family recipe is from a rival's bin."],
+ ["The title was bought, not won.","The missing standard is in the hall, folded, and has been for years."],
+ ["The house is broke and has been for two generations.","The garden is the only thing left."],
+ ["The motto was a joke.","The crest is upside down and it is too late to change it."]);
+
+/* ---- trade ---- */
+const TR_GOODS=tb(
+ ["Salt, smoked fish, and a cheese that travels badly.","Dyed thread in colours that do not exist locally.","Tool steel and very small hinges.","Books, maps, and blank paper.","Wax, honey, and candles that smell of the road.","Dried fruit and preserved lemons."],
+ ["Tea, and cups to drink it from.","Buttons, in bulk, of every kind."],
+ ["Horseshoes, nails, and arrowheads.","Cloth for uniforms and cloth for banners."],
+ ["Flour, butter, and a stubborn local yeast.","Preserves, and jars to put them in."],
+ ["Hats. So many hats.","Something labelled 'assorted'."]);
+
+const TR_ROUTE=tb(
+ ["The river road, which floods in the same week every year.","The high pass, open by agreement and closed by rumour.","A coastal run with two bad harbours and one good one.","The old road, which is longer but has wells."],
+ ["The lane through the orchards, which is technically private.","The ferry, which runs when it feels like it."],
+ ["The military road, which is free and watched.","A smuggler's route everyone knows about and calls a secret."],
+ ["The market circuit, which stops at every town on a rotating day.","The bread route, which is the most reliable thing in the region."],
+ ["Wherever the map says. The map is wrong.","The route with the fewest questions."]);
+
+const TR_HAZARD=tb(
+ ["A toll that is not official but is consistently collected.","A bridge that must be crossed before dark for reasons nobody will explain.","A stretch of road where carts lose wheels and nobody stops to help.","A weather system that lives in one valley."],
+ ["A farmer who insists the geese have right of way.","A puddle that is deeper than it looks."],
+ ["A checkpoint whose orders changed last week.","A bandit who is actually a very polite tax collector."],
+ ["A road closure for a wedding nobody was invited to.","An inn that is full for a reason."],
+ ["A fork in the road where both signs point the same way.","The cart is overloaded and everyone knows it."]);
+
+const TR_ODD=tb(
+ ["Nine crates of identical left boots.","A sealed box that is warm and hums.","A crate labelled 'do not open until the festival'.","Two hundred small bells, packed badly."],
+ ["A jar of 'air from the coast'.","A box of buttons that are all the same button."],
+ ["A crate of medals, unengraved.","A folded banner nobody claims."],
+ ["A crate of empty jars, carefully packed.","A sack of flour that is not flour."],
+ ["A crate of hats, one size.","Something that is definitely a goose."]);
+
+const TR_BUYER=tb(
+ ["A quartermaster who pays late and complains early.","A shopkeeper who will take the whole lot if the price is silly.","A collector who wants only the box, not the contents.","A town that needs it more than it can afford."],
+ ["A cafe owner with strong opinions about tea.","A neighbour buying for the whole street."],
+ ["A garrison that has been waiting three weeks.","A quartermaster who has already filed the paperwork."],
+ ["A market that will pay in food.","A family that will pay in favours."],
+ ["A person who will trade you something worse.","A goose with purchasing power."]);
+
+/* ---- oracle words ---- */
+const O_ACTION=tb(
+ ["Seek","Reveal","Hide","Break","Mend","Hold","Release","Follow","Abandon","Build","Trade","Refuse","Forgive","Remember","Forget","Open","Close","Wait","Begin","End","Protect","Betray","Ask","Answer","Find","Lose","Carry","Drop","Choose","Refuse"],
+ ["Wander","Wonder","Giggle","Polish","Collect","Return","Borrow","Share"],
+ ["Advance","Hold","Storm","Defend","Rally","Withdraw","Claim","Yield"],
+ ["Welcome","Offer","Rest","Tend","Keep","Serve","Gather","Share"],
+ ["Bounce","Spill","Tangle","Swap","Borrow","Return","Hide","Reveal"]);
+
+const O_DESC=tb(
+ ["Hidden","Broken","Patient","Borrowed","Burning","Quiet","Restless","Familiar","Distant","Small","Heavy","Gentle","Sudden","Careful","Old","New","Unfinished","Forgotten","Promised","Unexpected","Careless","Honest","Clever","Stubborn","Warm","Cold","Bright","Narrow","Wide","Late"],
+ ["Sparkling","Slightly Lost","Enormous","Tiny","Sticky","Soft","Wobbly"],
+ ["Grim","Steadfast","Contested","Broken","Rightful","Watchful","Cold"],
+ ["Cosy","Warm","Full","Empty","Mended","Shared"],
+ ["Ridiculous","Backwards","Enthusiastic","Confusing","Sticky","Loud"]);
+
+const EV_FOCUS=tb(
+ ["a person","a promise","a place","a thing","a rumour","a door","the weather","a debt","a letter","an old favour"],
+ ["a hat","a teacup","a puddle","a button","a song"],
+ ["an order","a border","a standard","a patrol","a supply line"],
+ ["a meal","a guest","a room","a garden","a neighbour"],
+ ["a plan","a bet","a goose","a misunderstanding","a very large object"]);
+
+const EV_TYPE=tb(
+ ["A complication arrives, small and inconvenient.","A new person shows up with an old problem.","Something is revealed that changes who is trusted.","A gift is given, and it has conditions.","A door opens that was closed for a reason.","A promise comes due earlier than expected.","A rumour turns out to be true, but not usefully.","Someone asks for help and cannot say why."],
+ ["A small thing goes missing and matters enormously.","Something arrives that nobody ordered."],
+ ["Orders arrive that contradict the last ones.","An ally does something that cannot be ignored."],
+ ["A guest arrives early.","Something breaks at the worst possible moment."],
+ ["A bet is called in.","Something ridiculous escalates."]);
+
+/* ---- story cards ---- */
+const CARDS=[
+ {n:"The Lantern",m:"Something is being carried through the dark, and it is not a weapon.",q:"What is it lighting, and who is holding it?"},
+ {n:"The Key",m:"A way in exists. It was made for someone else.",q:"Who was it made for, and why did they leave?"},
+ {n:"The Storm",m:"A force is arriving that nobody can argue with.",q:"What can be saved, and what must be let go?"},
+ {n:"The Seed",m:"Something small has been planted that will outgrow everyone here.",q:"Who planted it, and do they know?"},
+ {n:"The Bridge",m:"Two sides need each other and will not admit it.",q:"What crosses first?"},
+ {n:"The Bell",m:"A warning is being given, but the warning is the wrong one.",q:"What is the real danger?"},
+ {n:"The Mirror",m:"Someone is being mistaken for someone else, usefully.",q:"Who benefits from the mistake?"},
+ {n:"The Cup",m:"A small kindness is offered with a large consequence.",q:"Who refuses it, and why?"},
+ {n:"The Door",m:"A boundary is being tested, politely.",q:"What is on the other side that wants in?"},
+ {n:"The Thread",m:"Something is holding a broken thing together.",q:"What happens when it is cut?"},
+ {n:"The Coin",m:"A debt is being paid in the wrong currency.",q:"What is actually owed?"},
+ {n:"The Hearth",m:"A place of safety is under quiet threat.",q:"What would make it stop being safe?"},
+ {n:"The Map",m:"The route everyone trusts is wrong.",q:"Who drew it, and did they lie?"},
+ {n:"The Mask",m:"Someone is performing a role they did not earn.",q:"What happens when the performance ends?"},
+ {n:"The River",m:"Something is moving that cannot be stopped, only redirected.",q:"Where do you want it to go?"},
+ {n:"The Root",m:"The problem is older than the situation.",q:"What was it, before it became this?"}
+];
+
+/* ---- dungeon rooms ---- */
+const ROOM_ROLE=tb(
+ ["Entrance and warning","Puzzle or obstacle","Guardian's post","Discovery or treasure","Twist or revelation","Quiet room and respite","Crossroads","Someone else's territory"],
+ ["A room that is trying to be helpful","A room that is embarrassed","A room that is much bigger inside"],
+ ["A defensive position","A mustering point","A storehouse"],
+ ["A kitchen or hearth","A bedroom or guest room","A garden"],
+ ["A room that is definitely a trap, probably","A room with a sign that says 'not a trap'"]);
+
+const ROOM_FEATURE=tb(
+ ["A floor mosaic that is slightly wrong in one corner.","Shelves of jars, all labelled, one missing.","A table set for a number of people nobody can agree on.","Doors on three walls and a fourth wall with no door.","A well in the middle of the floor, capped.","A tapestry showing a map with one road added in fresh thread."],
+ ["A chandelier that turns when nobody is looking.","A rug that is warmer than the room."],
+ ["Racks of old equipment, maintained.","A fireplace with ash still warm."],
+ ["A long table, benches, and a kettle.","A window box with herbs."],
+ ["A sign pointing to 'the other thing'.","A bucket, a mop, and an air of guilt."]);
+
+const ROOM_HAZARD=tb(
+ ["A floor section that gives way under too much confidence.","A door that will not open while anyone is watching it.","Air that makes lanterns burn too bright and too fast.","A guardian that asks one question and will not repeat it.","A room that fills with sound if anyone speaks above a whisper."],
+ ["A very slippery rug.","A shelf that is one book away from falling."],
+ ["A collapsed stair and a rope that is older than it looks.","A portcullis that is not quite locked."],
+ ["A kettle that is always about to boil over.","A cat that will not be moved."],
+ ["A bucket rigged above the door.","A sign that says 'do not pull'."]);
+
+const ROOM_REWARD=tb(
+ ["A key that fits a door in another place.","A written promise, still valid.","A small object that belonged to someone important.","A map of the place, drawn by someone who was lost.","A name that can be used once, safely."],
+ ["A very good button.","A recipe with one line missing."],
+ ["A badge that opens one gate.","A tally of a debt owed to the holder."],
+ ["A pantry that is fuller than it should be.","A room that is always warm."],
+ ["A trophy. The wrong one.","A hat, slightly too large."]);
+
+/* ---- history engine events ---- */
+const HIST_EVENTS=[
+ {t:"A river changes course, and with it a border.",d:{bounty:-1,harmony:-1,lore:0,valor:0}},
+ {t:"A good harvest. Granaries fill, and so do tables.",d:{bounty:2,harmony:1,lore:0,valor:0}},
+ {t:"A library is founded in a converted mill.",d:{bounty:0,harmony:0,lore:2,valor:0}},
+ {t:"Two houses marry, ending a feud nobody can date.",d:{bounty:0,harmony:2,lore:0,valor:0}},
+ {t:"A plague passes through the low towns.",d:{bounty:-2,harmony:-1,lore:0,valor:0}},
+ {t:"A pass is fortified, and a road becomes a border.",d:{bounty:0,harmony:-1,lore:0,valor:2}},
+ {t:"An old treaty is rediscovered, and read differently.",d:{bounty:0,harmony:-1,lore:1,valor:0}},
+ {t:"A new craft arrives with a family of refugees.",d:{bounty:1,harmony:0,lore:1,valor:0}},
+ {t:"A war is lost. The army comes home smaller.",d:{bounty:-2,harmony:-1,lore:0,valor:-2}},
+ {t:"A festival becomes annual, and then obligatory.",d:{bounty:1,harmony:1,lore:0,valor:0}},
+ {t:"A mine plays out, and a town has to become something else.",d:{bounty:-2,harmony:0,lore:0,valor:0}},
+ {t:"A scholar writes the history of the realm, badly.",d:{bounty:0,harmony:0,lore:1,valor:0}},
+ {t:"A bridge is built, and two markets become one.",d:{bounty:2,harmony:1,lore:0,valor:0}},
+ {t:"A ruler dies without an heir, and everyone pretends otherwise.",d:{bounty:0,harmony:-2,lore:0,valor:-1}},
+ {t:"A generation of children learns to read.",d:{bounty:1,harmony:1,lore:2,valor:0}},
+ {t:"A border raid. Nothing is taken, but nothing is forgotten.",d:{bounty:-1,harmony:-1,lore:0,valor:1}},
+ {t:"A craft guild is chartered, and the price of everything changes.",d:{bounty:1,harmony:0,lore:0,valor:0}},
+ {t:"A great fire takes the old quarter. It is rebuilt better.",d:{bounty:-1,harmony:0,lore:-1,valor:0}},
+ {t:"A saint's shrine draws pilgrims, and with them money.",d:{bounty:1,harmony:0,lore:1,valor:0}},
+ {t:"A long peace. Nothing happens, and it is wonderful.",d:{bounty:1,harmony:2,lore:1,valor:-1}},
+ {t:"A new road bypasses a town, which never forgives the engineer.",d:{bounty:-1,harmony:-1,lore:0,valor:0}},
+ {t:"An old oath is invoked, and everyone is surprised it still counts.",d:{bounty:0,harmony:-1,lore:1,valor:1}},
+ {t:"A wandering teacher stays, and then another does too.",d:{bounty:0,harmony:1,lore:2,valor:0}},
+ {t:"A flood. The low fields are lost, and the soil comes back richer.",d:{bounty:-1,harmony:0,lore:0,valor:0}},
+ {t:"A heir is born, and three factions claim the naming rights.",d:{bounty:0,harmony:-1,lore:0,valor:1}},
+ {t:"A trade route opens to somewhere nobody has heard of.",d:{bounty:2,harmony:0,lore:1,valor:0}},
+ {t:"A standing army is disbanded, and the roads get worse.",d:{bounty:-1,harmony:0,lore:0,valor:-2}},
+ {t:"A library burns. Some things survive because someone copied them.",d:{bounty:0,harmony:-1,lore:-2,valor:0}},
+ {t:"A common language is adopted for trade, and the old one becomes ceremonial.",d:{bounty:1,harmony:1,lore:-1,valor:0}},
+ {t:"A quiet decade. People plant trees they will never sit under.",d:{bounty:1,harmony:1,lore:0,valor:0}},
+ {t:"A wall is built that no one needed, and it becomes a landmark.",d:{bounty:0,harmony:0,lore:1,valor:1}},
+ {t:"A healer arrives with methods that work and manners that do not.",d:{bounty:1,harmony:-1,lore:1,valor:0}}
+];
+/* ---- mystery cases & concrete clues ---- */
+const MYST_CASES=[
+ {n:"The Missing Hour",e:"The town clock lost an hour overnight, and nobody was awake to see it go."},
+ {n:"The Empty Cupboard",e:"The inn's pantry was emptied in the night. The door was still locked from the inside."},
+ {n:"The Wrong Coat",e:"Every coat on the inn's hook was swapped for one that fits somebody else, and fits them well."},
+ {n:"The Second Bell",e:"The bell rang twice at midnight. There is only one bell, and it is cracked."},
+ {n:"The Borrowed Ladder",e:"The ladder was returned to the wrong wall, clean, and nobody will say who borrowed it."},
+ {n:"The Unsent Letters",e:"The postbox was full of letters, all addressed to the same person, who left years ago."},
+ {n:"The Cold Kettle",e:"The kettle that has boiled every morning for forty years was cold, and the fire was out."},
+ {n:"The Moved Stone",e:"The boundary stone was moved four feet in the night. There are no tracks."},
+ {n:"The Painted Door",e:"A door was painted blue overnight. Nobody admits to it, and the paint is very good."},
+ {n:"The Missing Name",e:"One name has been scraped off the memorial, cleanly, without waking the mason."}
+];
+const MYST_CLUES=[
+ "A footprint in spilled flour: barefoot, and small.",
+ "A thread caught on a hinge, dyed a colour nobody local wears.",
+ "A cup still warm in a room that has been empty all morning.",
+ "A key returned to the wrong hook.",
+ "Mud on a doorstep that has not been outside.",
+ "A note with one word scratched out so hard the paper tore.",
+ "A candle burned from both ends.",
+ "A trail of lamp oil leading to a wall with no door.",
+ "A glove that fits nobody who lives here.",
+ "A second set of boot prints that arrive and never leave.",
+ "A torn corner of paper matching a book in the library.",
+ "A bell rope frayed at the top, not the bottom."
+];
+
+/* ---- Advanced Solo RPG Oracles & Fate Questions ---- */
+const ORACLE_LIKELIHOODS = [
+  {name:"Sure Thing (+4)", mod: 4, yes2: 2, yes1: 15, yesEx: 30},
+  {name:"Very Likely (+2)", mod: 2, yes2: 5, yes1: 25, yesEx: 40},
+  {name:"50 / 50 (0)", mod: 0, yes2: 10, yes1: 50, yesEx: 65},
+  {name:"Unlikely (-2)", mod: -2, yes2: 20, yes1: 65, yesEx: 80},
+  {name:"A Long Shot (-4)", mod: -4, yes2: 35, yes1: 80, yesEx: 92}
+];
+
+const MYTHIC_EVENTS = [
+  {action:"Remote Event", subject:"A known NPC"},
+  {action:"Advantageous Event", subject:"The party"},
+  {action:"Harmful Event", subject:"An enemy or rival"},
+  {action:"New Object", subject:"A hidden faction"},
+  {action:"Move toward", subject:"A distant goal"},
+  {action:"Move away from", subject:"A safe haven"},
+  {action:"Close a path", subject:"An old friend"},
+  {action:"Open a path", subject:"A secret door"},
+  {action:"Ambiguity", subject:"Weather or time"},
+  {action:"Reversal", subject:"Current fortune"}
+];
+
+/* ---- solo oracle suite: detail, meaning, events, NPC talk, scenes ---- */
+const DETAIL_SUBJECT=tb(
+ ["a person","a group","a place","an object","an animal","a sound","a writing","a mark","a meal","a game","a path","a hidden thing"],
+ ["a pet","a toy","a cake","a puddle","a hat","a song","a very small door"],
+ ["a patrol","a banner","a fortress","a wound","a rival","a plan"],
+ ["a neighbour","a kettle","a garden","a letter","a loaf of bread"],
+ ["a goose","a bucket","a costume","a rumour","a ladder"]);
+
+const DETAIL_ASPECT=tb(
+ ["its purpose","its owner","its age","its flaw","its value","who made it","what it wants","what it hides","why now","who else wants it","what it costs","what it leads to"],
+ ["how it feels about this","what it would trade for it","who it belongs to, really"],
+ ["who guards it","what it is worth in war","which side it favours"],
+ ["who shares it","what it smells like","why the recipe matters"],
+ ["how it got here","what happens if you sit on it"]);
+
+const DETAIL_BEHAV=tb(
+ ["waiting patiently","moving away","asking for help","testing a boundary","hiding something small","following someone","keeping a promise","breaking a rule quietly","looking for something lost","practising something badly","guarding a secret","about to give up"],
+ ["wobbling with excitement","pretending not to be lost","hoarding buttons","napping on duty"],
+ ["standing firm","counting supplies","saluting twice","out of position"],
+ ["keeping the kettle warm","setting an extra place","locking up early","saving the best chair"],
+ ["overdressed","reading upside down","arguing with a door","trying to be noticed"]);
+
+const THEME=tb(
+ ["trust","debt","memory","balance","growth","patience","courage","loyalty","change","freedom","justice","home","seasons","hunger","gossip","honour","luck","age","craft","quiet","journey","blame","hope","duty"],
+ ["wonder","stickiness","naps","crumbs","friendship","curiosity"],
+ ["order","sacrifice","honour","duty","legacy","vigilance"],
+ ["belonging","comfort","generosity","hearth","tolerance"],
+ ["confusion","loudness","luck","timing","enthusiasm"]);
+
+const NPC_MOOD=tb(
+ ["calm","curious","guarded","cheerful","tired","worried","proud","playful","sad but hiding it","impatient","grateful","suspicious"],
+ ["giggly","dreamy","hungry","excited about something small"],
+ ["stern","dutiful","wary","all business"],
+ ["cosy","chatty","welcoming","settled"],
+ ["dramatic","confused","loud","delighted by nonsense"]);
+
+const NPC_TOPIC=tb(
+ ["the weather, and what it means","an old favour","someone they miss","a debt being called in","a strange sight last night","the price of things","a rumour they half believe","something they overheard","a place they cannot return to","work they need done","a promise they made","news from the road"],
+ ["what happened to the biscuits","a very good hiding spot"],
+ ["orders from above","the state of the roads"],
+ ["the garden","who is coming to dinner"],
+ ["a bet with unusual stakes","a plan that cannot work"]);
+
+const NPC_REVEAL=tb(
+ ["a name they should not know","where a thing is hidden","who paid them","that they saw the party earlier","a way in","that someone lied","what they are afraid of","that they need help but cannot ask","a shortcut","who else has asked","that they recognise one of you","a warning meant kindly"],
+ ["that they ate the biscuits","where the key actually is"],
+ ["that orders changed","which patrol is missing"],
+ ["that a guest is expected","that the loft is warmer than usual"],
+ ["that they swapped the hats on purpose"]);
+
+const NPC_AVOID=tb(
+ ["the subject of money","a particular name","the room at the end","last winter","why they are really here","their family","the accident","the question of who is in charge","anything about the door","their hands","yesterday","their age"],
+ ["the fate of the biscuits","who broke the cup"],
+ ["the lost banner","the last war"],
+ ["the empty chair","the guest who never came"],
+ ["why they are wearing two hats","the goose situation"]);
+
+const NPC_ATTITUDE=["Truly glad to see you","Warm, with a reason","Cautiously friendly","Neutral, watching","Unsure, decideable","Cool, polite","Openly unfriendly","Waiting for an apology","Owes you, resents it","Will help, for a price"];
+
+const SCENE_ENTRY=tb(
+ ["arriving on foot","arriving at night","being summoned","interrupting something","following someone","escaping something","invited in","lost","on time for once","terribly early"],
+ ["through the little door","up the garden path"],
+ ["at first light","with the patrol"],
+ ["carrying something warm","just as the kettle boils"],
+ ["backwards","by falling in","by being thrown out of somewhere else"]);
+
+const SCENE_TENSION=tb(
+ ["someone is hiding something","someone is about to leave","something is about to break","a decision cannot wait","two people want opposite things","someone is being watched","a promise is being tested","help is needed but not asked for","time is shorter than it looks","someone is pretending","a rule is about to be broken","a stranger does not belong"],
+ ["the biscuits are nearly gone","something is very sticky"],
+ ["orders conflict with duty","the border is quiet, too quiet"],
+ ["the table is set for one too many","the garden gate is open"],
+ ["everyone is overdressed","the goose is loose again"]);
+
+const SCENE_EXIT=tb(
+ ["what does this change?","who noticed you?","what did you leave behind?","who will follow?","what comes due now?","what must be decided before sleep?","who tells whom?","what is now unlocked?","what is now lost?","what was overheard?","who owes what now?","where does the clue point?"],
+ ["who has the key now?","where do the crumbs lead?"],
+ ["who must be told first?","what does the standard mean now?"],
+ ["who sits in the empty chair?","what is cooking tonight?"],
+ ["who wins the bet?","can the door be un-swapped?"]);
+
+const COMPLEX_WHO=tb(
+ ["a child","an elder","a stranger","a friend of a friend","a rival","someone forgotten","two people together","someone official","someone kind but tired","someone who was never here","a pair of siblings","the last person anyone suspects"],
+ ["a very small person","a talking animal"],
+ ["a deserter","an old soldier","the quartermaster"],
+ ["the neighbour everyone likes","the postwoman"],
+ ["a person in a hat","the goose, somehow"]);
+
+const COMPLEX_WHY=tb(
+ ["by accident","for love","for money","by mistake","for revenge, old and cold","because they were told to","to protect someone","out of fear","for a joke that went too far","to keep a promise","because nobody stopped them","twice, for different reasons"],
+ ["for the biscuits","to be noticed"],
+ ["under orders","for the regiment"],
+ ["to help","to be included"],
+ ["for a bet","for reasons lost in translation"]);
+
+/* ---- advanced oracle event tables (Mythic-style) ---- */
+const AE_EVENT=tb(
+ ["A remote event (far away, but relevant)","A new person arrives","An ally acts","An enemy moves","Something is found","Something is lost","A path closes","A path opens","A promise comes due","A secret surfaces","A plan succeeds — too well","A plan fails quietly","Weather turns meaningful","An old rival resurfaces","A quiet kindness","A loud misunderstanding"],
+ ["A pet goes missing","A cake is required","Something arrives covered in mud"],
+ ["Orders change","The border stirs","A soldier returns"],
+ ["A guest arrives","The kettle sings","A garden gate stands open"],
+ ["A bet is won badly","A goose escapes","Hats are swapped"]);
+
+const AE_SUBJECT=tb(
+ ["the party","a known friend","a known rival","a stranger","a place you left","an object in play","a promise made","a lie told","a rumour going round","an institution","the weather","an animal","a family","a hidden group"],
+ ["a lost pet","a bakery"],
+ ["the patrol","the fortress","the old standard"],
+ ["the neighbours","the inn","the garden"],
+ ["the goose","a very tall stack of hats"]);
+
+const AE_MEANING=["opposes / blocks the party","supports the party","wants something from the party","is connected to the last clue","is not what it seems","was expected, but not now","changes the plan","reveals what someone truly wants","must be handled before it spreads","brings the deadline closer"];
+
+/* ---- interpretation oracle: verb + noun, adjective + adverb ---- */
+const INT_VERB=tb(
+ ["Abandon","Advance","Arrive","Attack","Betray","Borrow","Break","Build","Carry","Celebrate","Change","Choose","Close","Collect","Defend","Delay","Deliver","Destroy","Discover","Divide","Escape","Expose","Find","Follow","Gather","Guard","Hide","Hold","Hunt","Improve","Invite","Join","Keep","Lead","Leave","Lose","Mend","Offer","Open","Oppose","Protect","Receive","Release","Remove","Repair","Return","Reveal","Search","Seek","Separate","Share","Steal","Stop","Take","Transform","Travel","Trust","Unite","Wait","Warn"],
+ ["Bounce","Borrow","Collect","Giggle","Hide","Polish","Return","Share","Spill","Tangle","Wobble"],
+ ["Advance","Defend","Hold","Rally","Storm","Withdraw","Claim","Yield","Guard","March"],
+ ["Gather","Keep","Offer","Rest","Serve","Share","Tend","Welcome"],
+ ["Argue","Confuse","Escalate","Swap","Trip","Wobble","Yell"]);
+
+const INT_NOUN=tb(
+ ["a secret","a promise","a debt","a door","a path","a message","a weapon","a rumour","a memory","a place","a person","a group","a rule","a bargain","a gift","a wound","a plan","a map","a key","a song","a storm","a fire","a river","a mountain","a letter","a name","a crown","a shadow","a hunger","a hope"],
+ ["a biscuit","a button","a hat","a puddle","a teacup","a goose","a ladder","a pocket"],
+ ["a standard","a border","a patrol","a siege","a wound","a banner"],
+ ["a kettle","a garden","a guest","a hearth","a chair","a loaf"],
+ ["a costume","a misunderstanding","a very large object","a bet","a bucket"]);
+
+const INT_ADJ=tb(
+ ["ancient","broken","hidden","patient","restless","gentle","cruel","quiet","burning","frozen","borrowed","stolen","careful","careless","clever","stubborn","tender","sudden","slow","small","vast","warm","cold","bright","faded","new","old","unfinished","forgotten","promised","unexpected","honest","proud","afraid","eager","weary"],
+ ["sparkling","sticky","wobbly","enormous","tiny","slightly lost"],
+ ["steadfast","contested","rightful","watchful","grim"],
+ ["cosy","mended","shared","full","empty"],
+ ["ridiculous","backwards","loud","confused","enthusiastic"]);
+
+const INT_ADV=tb(
+ ["accidentally","angrily","anxiously","boldly","bravely","carefully","carelessly","cautiously","cheerfully","coldly","confidently","desperately","eagerly","foolishly","gently","grudgingly","hastily","honestly","hopefully","impatiently","kindly","loudly","patiently","politely","proudly","quietly","recklessly","reluctantly","secretly","slowly","suddenly","tenderly","thoughtfully","unexpectedly","urgently","wearily","wisely","wrongly"],
+ ["accidentally","sleepily","gleefully","clumsily"],
+ ["sternly","dutifully","grimly","sharply"],
+ ["warmly","gently","generously","quietly"],
+ ["backwards","dramatically","unnecessarily","very loudly"]);
+
+/* ---- solo oracle suite: combat, complication, reaction, fate, story ---- */
+const COMBAT_ACTIONS = [
+  "Attack fiercely", "Attack cautiously", "Defend the line", "Feint and reposition",
+  "Flank the enemy", "Hold the ground", "Charge the breach", "Fall back in order",
+  "Aim for the weak point", "Break the enemy's nerve", "Protect the fallen", "Seize the moment"
+];
+const COMBAT_TARGETS = [
+  "the nearest foe", "the enemy leader", "the exposed flank", "the fortified gate",
+  "the war machine", "the sniper's nest", "the supply line", "the beast's eyes",
+  "the shield wall", "the charging rider", "the hidden traitor", "the bridge itself"
+];
+const COMPLICATIONS = [
+  "A door opens that should have stayed shut.",
+  "Someone arrives who was not invited.",
+  "The ground gives way beneath the plan.",
+  "A message arrives too late to be useful.",
+  "An ally demands a price you cannot pay.",
+  "The weather turns against you.",
+  "A secret slips out at the worst moment.",
+  "The enemy was expecting exactly this.",
+  "A tool breaks at the critical instant.",
+  "The path is shorter, but far more dangerous.",
+  "A stranger offers help with strings attached.",
+  "The plan works, but not the way it was meant to."
+];
+const REACTIONS = [
+  "Warm and curious", "Guarded but polite", "Cold and calculating",
+  "Nervous, hiding it badly", "Cheerful on the surface, worried underneath",
+  "Openly hostile", "Distracted and impatient", "Quietly impressed",
+  "Suspicious of every word", "Eager to prove themselves", "Tired of being asked",
+  "Amused and willing to talk"
+];
+const REACTION_WANTS = [
+  "a straight answer", "a way out", "someone to trust", "the truth, however ugly",
+  "a favor returned", "an apology", "a chance to prove themselves", "to be left alone",
+  "a secret kept", "a debt paid", "a new beginning", "to know who is really in charge"
+];
+const FATE_ODDS = [
+  {k:"Impossible", p:5}, {k:"Rare", p:15}, {k:"Unlikely", p:30},
+  {k:"50/50", p:50}, {k:"Likely", p:70}, {k:"Almost certain", p:85}, {k:"Certain", p:95}
+];
+const STORY_ACTS = [
+  {name:"Act I - The Hook", purpose:"Meet the world, find the trouble, care about someone.", beats:[
+    "An ordinary moment is interrupted.",
+    "A small ask turns out to matter.",
+    "The party commits to the first step.",
+    "A first taste of the larger trouble."
+  ]},
+  {name:"Act II - The Tangle", purpose:"Pressure builds, alliances shift, the plan meets reality.", beats:[
+    "A plan works, but costs more than expected.",
+    "An ally wants something first.",
+    "The trouble gets closer to home.",
+    "A truth changes who is trusted.",
+    "The party loses something it cannot replace."
+  ]},
+  {name:"Act III - The Choice", purpose:"Face the heart of it, choose at a cost, and land the ending.", beats:[
+    "The way in is found, and it is narrow.",
+    "Everything prepared is tested.",
+    "A last offer is made.",
+    "The choice is made.",
+    "The world afterward."
+  ]}
+];
+
+/* ============ MituPlay Oracle & Prep — engine ============ */
+const TONES=[{id:'mix',label:'Mix',full:'Whimsical + Heroic'},{id:'whimsical',label:'Whimsical',full:'Fairytale & wonder'},{id:'heroic',label:'Heroic',full:'Epic & brave'},{id:'cozy',label:'Cozy',full:'Gentle & warm'},{id:'silly',label:'Silly',full:'Goofy & surprising'}];
+const ODDS=[{k:'Certain',c:95},{k:'Almost certain',c:85},{k:'Likely',c:70},{k:'50 / 50',c:50},{k:'Unlikely',c:30},{k:'Rare',c:15},{k:'Impossible',c:5}];
+const TONE_KEY={whimsical:'w',heroic:'h',cozy:'c',silly:'s'};
+
+const state={seed:'',locked:false,tone:'mix',tool:null,current:null,lastSVG:'',favs:[],oracleLog:[],odds:2,hist:null,timeline:null,postRender:null,track:{name:'',filled:0},story:null};
+
+/* ---------- seeded RNG ---------- */
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let RNG=mulberry32(12345);
+function rnd(){return RNG();}
+function seedRng(){RNG=mulberry32(hashStr(state.seed+'|'+state.tool));}
+function pick(a){return a[Math.floor(rnd()*a.length)];}
+function pickArr(a){return a[Math.floor(rnd()*a.length)];}
+function rint(n){return Math.floor(rnd()*n);}
+function d(n){return 1+rint(n);}
+function toneArr(tbl){
+  const t=state.rollTone||state.tone;
+  if(t==='mix'){return tbl.core.concat(tbl.w||[],tbl.h||[]);}
+  const k=TONE_KEY[t];
+  return tbl.core.concat(tbl[k]||[]);
+}
+function beginTone(){
+  state.rollTone = state.tone==='mix' ? (rnd()<0.5?'whimsical':'heroic') : state.tone;
+}
+function pickTone(tbl){return pick(toneArr(tbl));}
+function pickN(tbl,n){const pool=(Array.isArray(tbl)?tbl.slice():toneArr(tbl).slice());const out=[];while(out.length<n&&pool.length){out.push(pool.splice(rint(pool.length),1)[0]);}return out;}
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=rint(i+1);[x[i],x[j]]=[x[j],x[i]];}return x;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function newSeed(){
+  const w1=['amber','quiet','hollow','bright','mossy','salt','copper','lantern','thistle','wandering','patient','little','nine','paper','storm','honey','glass','winter','green','soft'];
+  const w2=['bell','ford','path','kettle','door','ridge','harbour','orchard','thread','candle','stone','meadow','bridge','pocket','feather','well','gate','garden','ember','tide'];
+  const n=100+rint(900);
+  return pickArr(w1)+'-'+pickArr(w2)+'-'+n;
+}
+
+/* ---------- tiny builders ---------- */
+const S=(title,items,opts)=>Object.assign({title,items:items.filter(Boolean)},opts||{});
+const F=(label,value,cls)=>Object.assign({label,value},cls?{cls}:{});
+
+/* ---------- tools ---------- */
+const TOOLS=[];
+function tool(o){TOOLS.push(o);return o;}
+
+/* =========================================================
+   ORACLE & SOLO
+   ========================================================= */
+tool({id:'oracle',group:'oracle',icon:'\u2726',name:'Ask the Oracle',desc:'A yes/no question, weighted by how likely you think it is. Doubles trigger a twist. Use the two words to interpret the answer.',kind:'oracle'});
+tool({id:'cards',group:'oracle',icon:'\u2b21',name:'Story Cards',desc:'Draw three cards for a situation, a complication and a way through. Each card is a question, not an answer.',kind:'roll',
+ roll:()=>{
+  const cards=shuffle(CARDS).slice(0,3);
+  const roles=['What is happening','What complicates it','A way through'];
+  return {title:'A three-card spread',kicker:'Story cards',sections:cards.map((c,i)=>S(roles[i],[F('Card',c.n,'big'),F('Reading',c.m),F('Ask yourself',c.q)]))};
+ }});
+
+/* =========================================================
+   PEOPLE
+   ========================================================= */
+tool({id:'names',group:'people',icon:'\u270e',name:'Names',desc:'Given name, family name, the full version, and a title to hang on the end.',kind:'roll',
+ roll:()=>{
+  const giveA=pickTone(FIRST),giveB=pickTone(FIRST);
+  return {title:'Three ways to name someone',kicker:'Names',sections:[
+    S('Quick',[F('Full name',giveA+' '+pickTone(LAST),'big'),F('Or',pickTone(FIRST)+' '+pickTone(LAST))]),
+    S('With a title',[F('Name & epithet',pickTone(FIRST)+' '+pickTone(LAST)+', '+pickTone(EPITHET),'big')]),
+    S('For a whole family',[F('House',pickTone(HOUSE)),F('Motto',pickTone(MOTTO))])
+  ]};
+ }});
+
+tool({id:'epithet',group:'people',icon:'\u2694',name:'Name & Epithet',desc:'What they are called, what they are known for, and the story that got them there.',kind:'roll',
+ roll:()=>{
+  const nm=pickTone(FIRST)+' '+pickTone(LAST);
+  return {title:nm,kicker:'Known as',sections:[
+    S('',[F('Called',nm+', '+pickTone(EPITHET),'big')]),
+    S('The story behind it',[F('What people say',pickTone(PERSONALITY)),F('What actually happened',pickTone(SECRET))]),
+    S('How they carry it',[F('In public',pickTone(VOICE)),F('In private',pickTone(BOND))])
+  ]};
+ }});
+
+tool({id:'house',group:'people',icon:'\u2302',name:'House & Lineage',desc:'A family with a seat, a motto, a grudge, and one thing the portraits get wrong.',kind:'roll',
+ roll:()=>{
+  const h=pickTone(HOUSE);
+  return {title:h,kicker:'A house and its weight',sections:[
+    S('',[F('House',h,'big'),F('Motto',pickTone(MOTTO)),F('Seat',pickTone(P_NAME))]),
+    S('The family',[F('Current head',pickTone(ROLE)+' of the house'),F('Heir',pickTone(DYN_HEIR)),F('The grudge',pickTone(DYN_GRUDGE))]),
+    S('What is not in the portraits',[F('Secret',pickTone(DYN_SECRET))])
+  ]};
+ }});
+
+const ON=['b','br','c','ch','d','dr','f','g','gr','h','j','k','l','m','n','p','pr','r','s','sh','st','t','th','tr','v','w','y','z','moss','thist','bram','fen','ash','willow','quick','sorrel','mar','pel','cor'];
+const VOW=['a','e','i','o','u','ae','ia','ei','oo','y','au'];
+const COD=['','n','m','r','l','s','th','ck','sh','nd','rn','st','ll','x','ff','g'];
+function procName(){
+  const syl=2+rint(2);let out='';
+  for(let i=0;i<syl;i++){
+    out+= (i===0&&rnd()<0.35? pickArr(['Ash','Bram','Fen','Moss','Thorn','Wren','Pell','Cor','Bel','Dun']):pickArr(ON));
+    out+=pickArr(VOW);
+    if(rnd()<0.75)out+=pickArr(COD);
+  }
+  out=out.replace(/(.)\1\1+/g,'$1$1');
+  return cap(out);
+}
+tool({id:'fragments',group:'people',icon:'\u2702',name:'Procedural Fragments',desc:'Names built from syllables rather than lists. Useful when you need a sound nobody has used yet.',kind:'roll',
+ roll:()=>{
+  const five=[];for(let i=0;i<5;i++)five.push(procName());
+  return {title:'Fresh sounds',kicker:'Procedural',sections:[
+    S('Five names nobody owns yet',five.map((n,i)=>F('Name '+(i+1),n,'big'))),
+    S('Place fragments',[F('Prefix',pickArr(['Ash','Bell','Cor','Dun','Ember','Fen','Gild','Hollow','Ink','Juniper','Kettle','Lark','Moss','Nine','Oak','Pell','Quill','Reed','Stone','Thistle'])),F('Root',pickArr(['ford','wick','mere','hollow','gate','reach','cross','vale','moor','brook','stead','fell'])),F('Suffix',pickArr(['','-on-Sea','-under-Hill','-in-the-March','-of-the-Nine','-at-the-Ford']))])
+  ]};
+ }});
+
+tool({id:'npc',group:'people',icon:'\u263a',name:'NPC',desc:'A whole person: how they talk, what they want, what they are hiding, and how they feel about the party.',kind:'roll',
+ roll:()=>{
+  const nm=pickTone(FIRST)+' '+pickTone(LAST);
+  return {title:nm,kicker:'Non-player character',sections:[
+    S('',[F('Name',nm,'big'),F('Role',pickTone(ROLE)),F('Look',pickTone(LOOK)),F('Voice',pickTone(VOICE))]),
+    S('Character',[F('Personality',pickTone(PERSONALITY)),F('Quirk',pickTone(QUIRK)),F('Motivation',pickTone(MOTIVATION))]),
+    S('What drives them',[F('Want',pickTone(WANT)),F('Secret',pickTone(SECRET)),F('Bond to the party',pickTone(BOND))])
+  ]};
+ }});
+
+tool({id:'faction',group:'people',icon:'\u2691',name:'Faction',desc:'Goal, method, resources, rival, secret, quirk, sign and meeting place. Enough to run them without a stat block.',kind:'roll',
+ roll:()=>{
+  const nm=pickArr(['The ','The Order of ','The House of ','The '])+pickArr(['Open Bowl','Quiet Bell','Long Road','Nine Lanterns','Salt Circle','Green Door','Third Chair','Warm Kettle','Broken Standard','Paper Lantern','Small Hours','Honest Measure','Lantern Court','Thistle Pact']);
+  return {title:nm,kicker:'Faction',sections:[
+    S('',[F('Faction',nm,'big'),F('Sign & motto',pickTone(F_SIGN)),F('Meets at',pickTone(F_MEET))]),
+    S('How they work',[F('Goal',pickTone(F_GOAL)),F('Method',pickTone(F_METHOD)),F('Resources',pickTone(F_RESOURCE))]),
+    S('Pressure',[F('Rival',pickTone(F_RIVAL)),F('Secret',pickTone(F_SECRET)),F('Quirk',pickTone(F_QUIRK))])
+  ]};
+ }});
+
+/* =========================================================
+   PLACES
+   ========================================================= */
+tool({id:'place',group:'places',icon:'\u26fa',name:'Place',desc:'Somewhere worth stopping: what it looks like, what makes it difficult, and what it is not telling you.',kind:'roll',
+ roll:()=>{
+  const nm=pickTone(P_NAME);
+  return {title:nm,kicker:'Location',sections:[
+    S('',[F('Place',nm,'big'),F('Notable feature',pickTone(P_FEATURE)),F('Who is here',pickTone(P_WHO))]),
+    S('At the table',[F('Obstacle',pickTone(P_HAZARD)),F('Secret',pickTone(P_SECRET))]),
+    S('If they linger',[F('A small detail',pickTone(P_FEATURE)),F('A sound',pickArr(['a bell with no clapper','water where there should be none','someone humming four notes','a door closing upstairs','paper being folded','a kettle that never quite boils']))])
+  ]};
+ }});
+
+tool({id:'town',group:'places',icon:'\u26e9',name:'Town',desc:'A settlement with a quirk, a landmark, a trouble, and one custom visitors get wrong.',kind:'roll',
+ roll:()=>{
+  const nm=pickTone(TOWN_NAME);
+  return {title:nm,kicker:'Settlement',sections:[
+    S('',[F('Town',nm,'big'),F('Landmark',pickTone(TOWN_LANDMARK)),F('Local custom',pickTone(TOWN_CUSTOM))]),
+    S('Character',[F('Quirk',pickTone(TOWN_QUIRK)),F('Trouble',pickTone(TOWN_TROUBLE))]),
+    S('People worth meeting',[F('One',pickTone(FIRST)+' '+pickTone(LAST)+', '+pickTone(ROLE)),F('Another',pickTone(FIRST)+' '+pickTone(LAST)+', '+pickTone(ROLE))])
+  ]};
+ }});
+
+tool({id:'inn',group:'places',icon:'\u2615',name:'Inn & Tavern',desc:'A name, a speciality, a regular, and the room nobody books twice.',kind:'roll',
+ roll:()=>{
+  const nm='The '+pickArr(['Sleeping','Copper','Laughing','Quiet','Crooked','Salt','Golden','Wandering','Patient','Nine-Pocket'])+' '+pickArr(['Teapot','Kettle','Lantern','Stag','Bell','Spoon','Bridge','Fox','Cup','Door']);
+  return {title:nm,kicker:'Inn & tavern',sections:[
+    S('',[F('Name',nm,'big'),F('Speciality',pickArr(['a soup that changes daily and is never written down','bread with honey and too much butter','tea served in cups of mismatched size','a pie with a name and a history','cider that is better than it should be','cocoa with a secret ingredient'])),F('The regular',pickTone(FIRST)+' '+pickTone(LAST)+', '+pickTone(ROLE))]),
+    S('Inside',[F('Room quirk',pickTone(P_FEATURE)),F('House rule',pickTone(TOWN_CUSTOM)),F('What the owner wants',pickTone(WANT))]),
+    S('What you hear',[F('Rumour',pickTone(RUMOR))])
+  ]};
+ }});
+
+tool({id:'encounter',group:'places',icon:'\u2604',name:'Encounter',desc:'Who they meet, what is happening, what is at stake, and three ways it can end without a fight.',kind:'roll',
+ roll:()=>{
+  const who=pickTone(E_WHO);
+  return {title:'On the road',kicker:'Encounter',sections:[
+    S('',[F('Who',who,'big'),F('What is happening',pickTone(E_WHAT))]),
+    S('The scene',[F('Terrain',pickTone(E_TERRAIN)),F('Mood',pickTone(E_MOOD)),F('Stakes',pickTone(E_STAKE))]),
+    S('Three ways out',[F('First',pickTone(E_RESOLVE)),F('Second',pickTone(E_RESOLVE)),F('Third',pickTone(E_RESOLVE))]),
+    S('If it goes well',[F('They gain',pickTone(E_GIFT))])
+  ]};
+ }});
+
+tool({id:'bestiary',group:'places',icon:'\u265e',name:'Bestiary',desc:'An original creature with light stats, a trick, a weakness, and a way to make friends.',kind:'roll',
+ roll:()=>{
+  const nm=pickTone(C_NAME);
+  const stats={Dash:d(6),Grit:d(6),Spark:d(6)};
+  return {title:nm,kicker:'Creature',sections:[
+    S('',[F('Creature',nm,'big'),F('Look',pickTone(C_LOOK)),F('Temperament',pickTone(C_TEMPER))]),
+    S('Light stats',[F('Dash',String(stats.Dash)),F('Grit',String(stats.Grit)),F('Spark',String(stats.Spark)),F('How to read them','1 is gentle, 6 is formidable. Use them for contests, not combat.')]),
+    S('At the table',[F('Trick',pickTone(C_TRICK)),F('Weakness',pickTone(C_WEAK)),F('Befriend',pickTone(C_BEFRIEND))])
+  ]};
+ }});
+
+tool({id:'room',group:'places',icon:'\u25a3',name:'Dungeon Room',desc:'A single room with a role, a feature, a hazard and something worth carrying out.',kind:'roll',
+ roll:()=>({title:'One room',kicker:'Room key',sections:[
+   S('',[F('Role',pickTone(ROOM_ROLE),'big'),F('Feature',pickTone(ROOM_FEATURE))]),
+   S('At the table',[F('Hazard',pickTone(ROOM_HAZARD)),F('Reward',pickTone(ROOM_REWARD))]),
+   S('If they search',[F('Detail',pickTone(NOTE_TEXT)),F('Found where',pickArr(['under the third stone','behind a loose panel','in a jar labelled something else','folded into a cup','sewn into a curtain hem','inside a book nobody opens']))])
+ ]})});
+
+/* =========================================================
+   STORIES
+   ========================================================= */
+tool({id:'quest',group:'stories',icon:'\u2690',name:'Quest Hook',desc:'A patron, a job, an obstacle, a deadline, a reward and the thing that is not what it seems.',kind:'roll',
+ roll:()=>({title:'A job for the party',kicker:'Quest',sections:[
+   S('',[F('Patron',pickTone(Q_PATRON),'big'),F('Hook',pickTone(Q_HOOK))]),
+   S('The work',[F('Objective',pickTone(Q_OBJ)),F('Obstacle',pickTone(Q_OBSTACLE)),F('Deadline',pickTone(Q_DEADLINE))]),
+   S('The turn',[F('Reward',pickTone(Q_REWARD)),F('Twist',pickTone(Q_TWIST))])
+ ]})});
+
+tool({id:'adventure',group:'stories',icon:'\u2b50',name:'Adventure',desc:'A five-beat session: opening, turn, discovery, setback, finale. Enough shape to run tonight.',kind:'roll',
+ roll:()=>{
+  const place=pickTone(P_NAME);
+  return {title:'A session in five beats',kicker:'Adventure',sections:[
+    S('Opening',[F('Where',place),F('What starts it',pickTone(Q_HOOK))]),
+    S('Turn',[F('Who arrives',pickTone(E_WHO)),F('What changes',pickTone(Q_TWIST))]),
+    S('Discovery',[F('What they find',pickTone(P_SECRET)),F('Worth having',pickTone(ROOM_REWARD))]),
+    S('Setback',[F('What pushes back',pickTone(Q_OBSTACLE)),F('What it costs',pickTone(E_STAKE))]),
+    S('Finale',[F('The choice',pickTone(Q_TWIST)),F('What they walk away with',pickTone(Q_REWARD))])
+  ]};
+ }});
+
+tool({id:'campaign',group:'stories',icon:'\u269c',name:'Campaign Assembler',desc:'Three chapters, each with a place, a person, a pressure and a job, stitched into one arc.',kind:'roll',
+ roll:()=>{
+  const realm=pickTone(REALM_NAME);
+  const ch=[];for(let i=0;i<3;i++)ch.push({place:pickTone(P_NAME),npc:pickTone(FIRST)+' '+pickTone(LAST),faction:pickArr(['The Open Bowl','The Quiet Bell','The Long Road','The Nine Lanterns','The Salt Circle']),quest:pickTone(Q_HOOK),twist:pickTone(Q_TWIST)});
+  return {title:'A campaign in three chapters',kicker:'Campaign',sections:[
+    S('Premise',[F('Realm',realm,'big'),F('The trouble underneath',pickTone(REALM_TROUBLE)),F('What the party is asked to do',pickTone(Q_OBJ))]),
+    ...ch.map((c,i)=>S('Chapter '+(i+1),[F('Place',c.place),F('Person',c.npc),F('Pressure',c.faction),F('Job',c.quest),F('Turn',c.twist)])),
+    S('Finale',[F('The real question',pickTone(Q_TWIST)),F('What can be saved',pickTone(Q_REWARD)),F('What it costs',pickTone(E_STAKE))])
+  ]};
+ }});
+
+tool({id:'mystery',group:'stories',icon:'\u2315',name:'Mystery',desc:'A case with suspects, motives, clues and red herrings. The solution is folded at the bottom.',kind:'roll',
+ roll:()=>{
+  const caseObj=pickArr(MYST_CASES);
+  const sus=[],names=[];
+  for(let i=0;i<3;i++){
+    let n;
+    do{n=pickTone(FIRST)+' '+pickTone(LAST);}while(names.includes(n));
+    names.push(n);
+    sus.push({
+      n:n,
+      m:pickTone(WANT),
+      s:pickTone(SECRET),
+      a:pickArr(['Was seen in the square at the time.','Says they were home, and the fire agrees.','Was delivering something and has a witness.','Was asleep, loudly, according to a neighbour.','Was at the market and was overcharged.'])
+    });
+  }
+  const culprit=sus[rint(3)].n;
+  return {title:caseObj.n,kicker:'Mystery',sections:[
+    S('The case',[F('What happened',caseObj.e,'big'),F('Where',pickTone(P_NAME)),F('Who noticed first',pickTone(ROLE))]),
+    ...sus.map((s,i)=>S('Suspect '+(i+1),[F('Name',s.n),F('Motive',s.m),F('Secret',s.s),F('Alibi',s.a)])),
+    S('Clues',pickN(MYST_CLUES,3).map((c,i)=>F('Clue '+(i+1),c))),
+    S('Red herrings',[F('One',pickArr(['A broken lock that was always broken.','A neighbour who lies about something unrelated.','A letter that arrived after the fact.'])),F('Two',pickArr(['A sound everyone heard and nobody can place.','A missing object that was never there.','A grudge that turns out to be polite, and irrelevant.']))]),
+    S('The truth (spoiler)',[F('Who did it',culprit,'big'),F('How',pickArr(['They were the only one who knew the second way in.','They told the truth, but in the wrong order.','They were helpful too early.'])),F('Twist',pickTone(Q_TWIST))],{fold:true})
+  ]};
+ }});
+
+/* =========================================================
+   LORE
+   ========================================================= */
+tool({id:'rumor',group:'lore',icon:'\u2632',name:'Rumour',desc:'What people are saying, and how true it actually is.',kind:'roll',
+ roll:()=>({title:'In the market',kicker:'Rumour',sections:[
+   S('',[F('They say',pickTone(RUMOR),'big'),F('Truth',pickTone(RUMOR_TRUTH))]),
+   S('Who is saying it',[F('Source',pickTone(ROLE)),F('Why they care',pickTone(WANT))])
+ ]})});
+
+tool({id:'omen',group:'lore',icon:'\u2609',name:'Omen',desc:'A sign in the world and what it might mean. Never a prophecy, always a nudge.',kind:'roll',
+ roll:()=>({title:'A sign',kicker:'Omen',sections:[
+   S('',[F('The sign',pickTone(OMEN_SIGN),'big'),F('What it suggests',pickTone(OMEN_MEAN))]),
+   S('Where it was seen',[F('Place',pickTone(P_NAME)),F('Who noticed',pickTone(ROLE))])
+ ]})});
+
+tool({id:'note',group:'lore',icon:'\u2709',name:'Found Note',desc:'A scrap of writing found where it should not be, with a hand behind it.',kind:'roll',
+ roll:()=>({title:'A note',kicker:'Found writing',sections:[
+   S('',[F('Text',pickTone(NOTE_TEXT),'big'),F('Written by',pickTone(NOTE_AUTHOR))]),
+   S('Found',[F('Where',pickArr(['folded into a cup','behind a loose stone','inside a borrowed book','pinned under the table','in a coat pocket, clean','under the doormat, recently'])),F('Condition',pickArr(['Still damp.','Folded many times.','Written in a hurry.','Written twice, the second time calmer.','Torn at the corner, deliberately.']))])
+ ]})});
+
+function sigilSVG(){
+  const P=themePalette();
+  let g='';
+  const cx=100,cy=100;
+  const rings=2+rint(3);
+  for(let i=0;i<rings;i++){
+    const r=18+i*16+rint(6);
+    const dash=rnd()<0.5? '':'stroke-dasharray="'+(3+rint(9))+' '+(3+rint(7))+'"';
+    g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${P.gold}" stroke-width="${1.2+rnd()*1.3}" ${dash}/>`;
+  }
+  const pts=5+rint(4);
+  for(let i=0;i<pts;i++){
+    const a1=(i/pts)*Math.PI*2;
+    const a2=((i+1+rint(2))/pts)*Math.PI*2;
+    const r1=20+rint(55),r2=20+rint(55);
+    g+=`<line x1="${cx+Math.cos(a1)*r1}" y1="${cy+Math.sin(a1)*r1}" x2="${cx+Math.cos(a2)*r2}" y2="${cy+Math.sin(a2)*r2}" stroke="${P.ink}" stroke-width="1.4" stroke-linecap="round"/>`;
+  }
+  for(let i=0;i<3;i++){
+    const a=rnd()*Math.PI*2,r=8+rint(60);
+    g+=`<circle cx="${cx+Math.cos(a)*r}" cy="${cy+Math.sin(a)*r}" r="${2+rnd()*3}" fill="${P.gold}"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="Generated sigil"><rect width="200" height="200" rx="14" fill="${P.bg2}"/>${g}</svg>`;
+}
+tool({id:'sigil',group:'lore',icon:'\u2735',name:'Sigil',desc:'A procedurally drawn mark, with a name and a meaning. Draw it on a door and see who hesitates.',kind:'roll',
+ roll:()=>({title:'A mark',kicker:'Sigil',svg:sigilSVG(),sections:[
+   S('',[F('Name',pickTone(SIGIL_NAME),'big'),F('Meaning',pickTone(SIGIL_MEAN))]),
+   S('Where it is found',[F('Place',pickTone(P_NAME)),F('Who drew it',pickTone(ROLE)),F('What it protects',pickTone(P_SECRET))])
+ ]})});
+
+tool({id:'item',group:'lore',icon:'\u2728',name:'Magic Item',desc:'A wonder with a use, a drawback and an opinion about who should own it.',kind:'roll',
+ roll:()=>({title:pickTone(I_NAME),kicker:'Magic item',sections:[
+   S('',[F('Item',pickTone(I_NAME),'big'),F('Look',pickTone(I_LOOK))]),
+   S('What it does',[F('Power',pickTone(I_POWER)),F('Drawback',pickTone(I_DRAWBACK))]),
+   S('Its own life',[F('What it wants',pickTone(I_WANTS)),F('Where it is now',pickArr(['In a drawer that is opened weekly.','On a shelf, behind something more interesting.','Carried by someone who does not know what it is.','Buried, and not deep.','In a will nobody has read.']))])
+ ]})});
+
+tool({id:'relic',group:'lore',icon:'\u26a1',name:'Bound Relic',desc:'An object with something inside it, a purpose it still serves, and a price for using it.',kind:'roll',
+ roll:()=>({title:'A bound relic',kicker:'Relic',sections:[
+   S('',[F('Form',pickTone(R_FORM),'big'),F('What is bound',pickTone(R_BOUND))]),
+   S('The bargain',[F('Cost',pickTone(R_COST)),F('Keeper',pickTone(R_KEEPER))]),
+   S('If they use it',[F('What answers',pickTone(OMEN_MEAN)),F('What it remembers',pickTone(P_SECRET))])
+ ]})});
+
+/* =========================================================
+   WORLD
+   ========================================================= */
+tool({id:'realm',group:'world',icon:'\u26f0',name:'Realm',desc:'A land, a people, a wonder, a trouble and a ruler. The frame everything else hangs on.',kind:'roll',
+ roll:()=>({title:pickTone(REALM_NAME),kicker:'Realm',sections:[
+   S('',[F('Realm',pickTone(REALM_NAME),'big'),F('Land',pickTone(REALM_LAND))]),
+   S('People & power',[F('Who lives here',pickTone(REALM_PEOPLE)),F('Ruler',pickTone(REALM_RULER))]),
+   S('What matters now',[F('Wonder',pickTone(REALM_WONDER)),F('Trouble',pickTone(REALM_TROUBLE))])
+ ]})});
+
+tool({id:'faith',group:'world',icon:'\u26e9',name:'Faith',desc:'What they believe, how they practise it, and where it is beginning to crack.',kind:'roll',
+ roll:()=>({title:pickTone(FAITH_NAME),kicker:'Faith',sections:[
+   S('',[F('Order',pickTone(FAITH_NAME),'big'),F('Belief',pickTone(FAITH_BELIEF))]),
+   S('Practice',[F('Rite',pickTone(FAITH_PRACTICE)),F('Symbol',pickTone(FAITH_SYMBOL))]),
+   S('Alive and arguing',[F('Festival',pickTone(FAITH_FESTIVAL)),F('Friction',pickTone(FAITH_FRICTION))])
+ ]})});
+
+tool({id:'dynasty',group:'world',icon:'\u265b',name:'Dynasty',desc:'A ruling house: the seat, the ruler, the heir, the grudge and the thing nobody says.',kind:'roll',
+ roll:()=>({title:pickTone(HOUSE),kicker:'Dynasty',sections:[
+   S('',[F('House',pickTone(HOUSE),'big'),F('Motto',pickTone(MOTTO)),F('Ruler',pickTone(DYN_RULER))]),
+   S('The line',[F('Heir',pickTone(DYN_HEIR)),F('Grudge',pickTone(DYN_GRUDGE))]),
+   S('The thing nobody says',[F('Secret',pickTone(DYN_SECRET))])
+ ]})});
+
+tool({id:'world',group:'world',icon:'\u2604',name:'World Engine',desc:'One page of world: realm, faith, dynasty, two powers, two places and the trouble tying them together.',kind:'roll',
+ roll:()=>{
+  const realm=pickTone(REALM_NAME);
+  return {title:realm,kicker:'World at a glance',sections:[
+    S('The frame',[F('Realm',realm,'big'),F('Ruler',pickTone(REALM_RULER)),F('Trouble',pickTone(REALM_TROUBLE))]),
+    S('What holds it together',[F('Faith',pickTone(FAITH_NAME)),F('Belief',pickTone(FAITH_BELIEF)),F('Festival',pickTone(FAITH_FESTIVAL))]),
+    S('Power',[F('Ruling house',pickTone(HOUSE)),F('Its secret',pickTone(DYN_SECRET)),F('Rival power',pickTone(F_RIVAL))]),
+    S('Places',[F('One',pickTone(P_NAME)),F('Two',pickTone(TOWN_NAME))]),
+    S('The question',[F('What the party arrives in the middle of',pickTone(Q_HOOK))])
+  ]};
+ }});
+
+tool({id:'trade',group:'world',icon:'\u2696',name:'Trade & Cargo',desc:'What is moving, by which road, with what hazard, and who will pay for it.',kind:'roll',
+ roll:()=>({title:'On the road',kicker:'Trade',sections:[
+   S('',[F('Goods',pickTone(TR_GOODS),'big'),F('Route',pickTone(TR_ROUTE))]),
+   S('The run',[F('Hazard',pickTone(TR_HAZARD)),F('Odd cargo',pickTone(TR_ODD)),F('Buyer',pickTone(TR_BUYER))]),
+   S('Complication',[F('What is actually going on',pickTone(Q_TWIST))])
+ ]})});
+
+/* =========================================================
+   MAPS (defined below, registered here)
+   ========================================================= */
+/* =========================================================
+   SOLO ORACLE SUITE (advanced)
+   ========================================================= */
+function sect(title,rows){return S(title,rows.map(r=>F(r[0],r[1],r[2])));}
+tool({isNew:true,id:'detail',group:'oracle',icon:'\u25ce',name:'Examine Detail',desc:'Look closer at a thing, person or place. The oracle answers what it is and why it matters right now.',kind:'roll',
+ roll:()=>{
+  const s=pickTone(DETAIL_SUBJECT),a=pickTone(DETAIL_ASPECT);
+  return {title:'Look closer',kicker:'Examine',sections:[
+    S('The thing',[F('You notice',cap(s),'big'),F('What stands out',pickTone(DETAIL_ASPECT)),F('Right now it is',pickTone(DETAIL_BEHAV))]),
+    S('Interpret it',[F('If it is a clue',s+' — '+a+' — is not accidental. Someone left it, moved it, or is waiting for it to be found.'),F('If it is a place',cap(a)+' will matter before you leave.'),F('If it is a person',cap(a)+' is what they would rather not discuss.')])
+  ]};
+ }});
+
+tool({isNew:true,id:'event',group:'oracle',icon:'\u26a1',name:'Unexpected Event',desc:'An event nobody planned. Roll the event, its subject, and how it threads into the story so far.',kind:'roll',
+ roll:()=>{
+  const e=pickTone(AE_EVENT),s=pickTone(AE_SUBJECT),m=pickArr(AE_MEANING);
+  return {title:'Something happens',kicker:'Event',sections:[
+    S('The event',[F('What happens',e,'big'),F('It concerns',cap(s)),F('How it lands',cap(m))]),
+    S('Run it',[F('Right now','Let it interrupt whatever was about to happen next.'),F('If it involves someone known','They have been busy since you last saw them.'),F('If it seems random','It is not. It connects to something already on the table.')]
+  )]};
+ }});
+
+tool({isNew:true,id:'metaphor',group:'oracle',icon:'\u273f',name:'Meaning & Metaphor',desc:'When the story needs a theme, an omen, or a dream. The oracle gives a picture, not a plan.',kind:'roll',
+ roll:()=>{
+  const t1=pickTone(THEME),t2=pickTone(THEME);
+  return {title:'What the story is about',kicker:'Meaning',sections:[
+    S('Undercurrents',[F('A theme in play',cap(t1),'big'),F('Another, in tension with it',cap(t2)),F('The tension',cap(t1)+' pulls one way, '+t2+' pulls the other. Someone will have to choose.')]),
+    S('Images',[F('An omen',pickTone(SCENE_TENSION)+' — seen from far enough away, it looks like a sign.'),F('A dream',pickTone(DETAIL_BEHAV)+', but everything is slightly wrong.'),F('A saying here',pickArr(['\u201c'+cap(t1)+' keeps no calendar.\u201d','\u201cFirst the '+t1+', then the '+t2+'.\u201d','\u201cThey who tend the '+t1+' need never buy '+t2+'.\u201d']))])
+  ]};
+ }});
+
+tool({isNew:true,id:'npcconv',group:'oracle',icon:'❝',name:'NPC Conversation',desc:'Talk to a person at the table: their mood, what they raise, what they hold back, and how they feel about you.',kind:'roll',
+ roll:()=>{
+  return {title:'A conversation',kicker:'NPC',sections:[
+    S('Their side',[F('Mood',pickTone(NPC_MOOD),'big'),F('They bring up',pickTone(NPC_TOPIC)),F('They avoid',pickTone(NPC_AVOID)),F('If pressed, they reveal',pickTone(NPC_REVEAL))]),
+    S('About you',[F('Attitude toward the party',pickArr(NPC_ATTITUDE)),F('What would change it',pickTone(COMPLEX_WHY)+' — offered by them, first.')])
+  ]};
+ }});
+
+tool({isNew:true,id:'scene',group:'oracle',icon:'\u2734',name:'Set the Scene',desc:'Open the next scene: how the party arrives, what is tense underneath, and the question that ends it.',kind:'roll',
+ roll:()=>{
+  return {title:'The next scene',kicker:'Scene',sections:[
+    S('Opening',[F('You arrive by',pickTone(SCENE_ENTRY),'big'),F('Beneath it',cap(pickTone(SCENE_TENSION))),F('A detail',pickTone(DETAIL_SUBJECT)+' — '+pickTone(DETAIL_BEHAV))]),
+    S('Closing',[F('End the scene by answering',pickTone(SCENE_EXIT))])
+  ]};
+ }});
+
+tool({isNew:true,id:'complex',group:'oracle',icon:'\u2049',name:'Complex Question',desc:'A full answer to an open question: who, what, why, and the part nobody saw coming.',kind:'roll',
+ roll:()=>{
+  return {title:'A fuller answer',kicker:'Complex question',sections:[
+    S('The answer',[F('Who',pickTone(COMPLEX_WHO),'big'),F('Did what',pickTone(AE_EVENT)),F('Why',pickTone(COMPLEX_WHY)),F('What nobody noticed',pickTone(DETAIL_BEHAV)+' — '+pickTone(DETAIL_ASPECT))]),
+    S('Threads',[F('It connects to',pickTone(AE_SUBJECT)),F('If the party dig',pickTone(NPC_REVEAL))])
+  ]};
+ }});
+
+tool({isNew:true,id:'interpret',group:'oracle',icon:'\u2047',name:'Roll for Interpretation',desc:'The classic meaning oracle: a verb and a noun, then an adjective and an adverb. Read them as one thought.',kind:'roll',
+ roll:()=>{
+  const v=pickTone(INT_VERB),n=pickTone(INT_NOUN),a=pickTone(INT_ADJ),ad=pickTone(INT_ADV);
+  return {title:'Something to interpret',kicker:'Meaning',sections:[
+    S('What happens',[F('Verb',cap(v),'big'),F('Noun',n,'big'),F('As a thought',cap(v)+' '+n+'.')]),
+    S('What it is like',[F('Adjective',a,'big'),F('Adverb',ad,'big'),F('As a thought',cap(ad)+' '+a+'.')]),
+    S('How to read it',[F('If it does not fit','Say it the other way round: the '+n+' does the '+v.toLowerCase()+'.'),F('Ask the table','Which of these is already true, and who would notice?'),F('Twist it','Make the '+n+' something in this scene, and the '+v.toLowerCase()+' something already happening.')])
+  ]};
+ }});
+
+/* =========================================================
+   SOLO ORACLE SUITE — combat, complication, reaction, fate, story
+   ========================================================= */
+function pickSource(tbl){ return tbl[Math.floor(rnd()*tbl.length)]; }
+
+tool({id:'combat',group:'oracle',icon:'\u2694',name:'Combat Action',desc:'Attack, defend, or feint — roll for the outcome of a fight.',
+kind:'roll',
+roll:()=>{
+  const action=pickSource(COMBAT_ACTIONS), target=pickSource(COMBAT_TARGETS);
+  const roll=Math.floor(rnd()*100)+1;
+  const hit=roll<=70;
+  return {title:'Combat Action',kicker:'\u2694',sections:[
+    S('The Action',[F('You',action,'big'),F('Against',target)]),
+    S('The Result',[F('Roll',String(roll)),F('Hit',hit?'yes':'no'),F('Effect',hit?'The blow lands true.':'The strike goes wide.')])
+  ]};
+}});
+
+tool({id:'complication',group:'oracle',icon:'\u26a0',name:'Scene Complication',desc:'Introduce a twist or obstacle into the current scene.',
+kind:'roll',
+roll:()=>{
+  const comp=pickSource(COMPLICATIONS);
+  return {title:'Scene Complication',kicker:'\u26a0',sections:[
+    S('Complication',[F('What happens',comp,'big')]),
+    S('Response',[F('The party must', 'react now.'),F('Or risk','losing the thread.')])
+  ]};
+}});
+
+tool({id:'reaction',group:'oracle',icon:'\u263a',name:'NPC Reaction',desc:'How an NPC reacts to the party right now.',
+kind:'roll',
+roll:()=>{
+  const mood=pickSource(REACTIONS), want=pickSource(REACTION_WANTS);
+  return {title:'NPC Reaction',kicker:'\u263a',sections:[
+    S('First Impression',[F('They are',mood,'big')]),
+    S('What They Want',[F('They want',want)])
+  ]};
+}});
+
+tool({id:'fate',group:'oracle',icon:'\u269c',name:'Fate Check',desc:'A likelihood check with odds from Impossible to Certain.',
+kind:'roll',
+roll:()=>{
+  const odds=pickSource(FATE_ODDS);
+  const roll=Math.floor(rnd()*100)+1;
+  const success=roll<=odds.p;
+  return {title:'Fate Check',kicker:'\u269c',sections:[
+    S('The Question',[F('Odds',odds.k),F('Roll',String(roll))]),
+    S('The Verdict',[F('Answer',success?'Yes':'No','big')])
+  ]};
+}});
+
+tool({id:'story',group:'oracle',icon:'\u270e',name:'Story Engine',desc:'Acts, scenes and threads — a compass for when the story feels endless. It keeps your place between sessions.',kind:'story'});
+
+/* ============ MituPlay — maps & cartography ============ */
+function themePalette(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  return dark?{
+    bg:'#1B1137',bg2:'#241852',floor:'#302366',wall:'#E2C169',ink:'#F1E9D8',muted:'#A99BD1',gold:'#E2C169',
+    water:'#34506E',forest:'#3D5745',hill:'#4B3E72',mountain:'#54446F',marsh:'#3F5246',road:'#5A4A88',accent:'#E2C169'
+  }:{
+    bg:'#FBF6EA',bg2:'#F1E7D3',floor:'#E7DCC4',wall:'#2D1B69',ink:'#2D1B69',muted:'#7A6B99',gold:'#A87F17',
+    water:'#A8C4D6',forest:'#8AA37B',hill:'#C9B48E',mountain:'#B6A084',marsh:'#A9B79B',road:'#D8C8A8',accent:'#C9A227'
+  };
+}
+const FONT='ui-rounded, -apple-system, system-ui, sans-serif';
+function svgOpen(w,h,P,extra){
+  return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generated map" style="width:100%;height:auto;max-width:${w}px">`+
+    `<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`+
+    `<radialGradient id="vig" cx="50%" cy="45%" r="70%"><stop offset="60%" stop-color="${P.bg}" stop-opacity="0"/><stop offset="100%" stop-color="${P.ink}" stop-opacity=".10"/></radialGradient></defs>`+
+    `<rect width="${w}" height="${h}" fill="${P.bg}"/>`+
+    `<rect width="${w}" height="${h}" fill="${P.ink}" opacity=".05" filter="url(#grain)"/>`+
+    (extra||'');
+}
+function svgText(x,y,t,size,color,anchor,weight){
+  return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" fill="${color}" text-anchor="${anchor||'middle'}" font-weight="${weight||600}" letter-spacing=".4">${t}</text>`;
+}
+function compassRose(cx,cy,r,P){
+  let g='';
+  g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${P.gold}" stroke-width="1.2" opacity=".8"/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${r*0.62}" fill="none" stroke="${P.gold}" stroke-width=".8" opacity=".6"/>`;
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,long=i%2===0;
+    const rr=long?r*0.95:r*0.55;
+    const x1=cx+Math.cos(a)*rr,y1=cy+Math.sin(a)*rr;
+    const x2=cx+Math.cos(a+0.20)*r*0.16,y2=cy+Math.sin(a+0.20)*r*0.16;
+    const x3=cx+Math.cos(a-0.20)*r*0.16,y3=cy+Math.sin(a-0.20)*r*0.16;
+    g+=`<path d="M${x1} ${y1} L${x2} ${y2} L${cx} ${cy} Z" fill="${long?P.gold:P.muted}" opacity="${long?.9:.55}"/>`;
+    g+=`<path d="M${x1} ${y1} L${x3} ${y3} L${cx} ${cy} Z" fill="${P.ink}" opacity=".28"/>`;
+  }
+  g+=svgText(cx,cy-r-8,'N',12,P.gold);
+  return g;
+}
+
+/* ---------- random dungeon ---------- */
+function mapDungeon(){
+  const P=themePalette(),cols=15,rows=9,cell=42,W=cols*cell,H=rows*cell+8;
+  const grid=Array.from({length:rows},()=>Array(cols).fill(0));
+  const rooms=[];
+  const anchors=[[1,1],[6,1],[10,3],[2,6],[7,5],[11,6]];
+  anchors.forEach((a,i)=>{
+    const w=2+rint(2),h=2+rint(2);
+    const x=Math.max(1,Math.min(cols-w-2,a[0]+rint(3)-1));
+    const y=Math.max(1,Math.min(rows-h-2,a[1]+rint(3)-1));
+    for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)grid[yy][xx]=i+1;
+    rooms.push({n:i+1,x:x,y:y,w:w,h:h,cx:x+w/2,cy:y+h/2});
+  });
+  for(let i=1;i<rooms.length;i++){
+    const a=rooms[i-1],b=rooms[i];
+    let x=Math.round(a.cx),y=Math.round(a.cy);
+    const tx=Math.round(b.cx),ty=Math.round(b.cy);
+    while(x!==tx){if(!grid[y][x])grid[y][x]=9;x+=x<tx?1:-1;}
+    while(y!==ty){if(!grid[y][x])grid[y][x]=9;y+=y<ty?1:-1;}
+  }
+  let svg='';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    if(!grid[y][x])continue;
+    const px=x*cell,py=y*cell;
+    const isRoom=grid[y][x]>=1&&grid[y][x]<=6;
+    svg+=`<rect x="${px+1}" y="${py+1}" width="${cell-2}" height="${cell-2}" rx="${isRoom?5:2}" fill="${P.floor}" opacity="${isRoom?1:.92}"/>`;
+    const edges=[[0,-1,'top'],[0,1,'bottom'],[-1,0,'left'],[1,0,'right']];
+    for(const e of edges){
+      const nx=x+e[0],ny=y+e[1];
+      if(ny<0||ny>=rows||nx<0||nx>=cols||!grid[ny][nx]){
+        let x1=px,y1=py,x2=px,y2=py;
+        if(e[2]==='top'){x1=px;y1=py;x2=px+cell;y2=py;}
+        if(e[2]==='bottom'){x1=px;y1=py+cell;x2=px+cell;y2=py+cell;}
+        if(e[2]==='left'){x1=px;y1=py;x2=px;y2=py+cell;}
+        if(e[2]==='right'){x1=px+cell;y1=py;x2=px+cell;y2=py+cell;}
+        svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P.wall}" stroke-width="2.4" stroke-linecap="round"/>`;
+      }
+    }
+  }
+  rooms.forEach(r=>{
+    const cx=r.cx*cell,cy=r.cy*cell;
+    svg+=`<g class="droom" data-room="${r.n}" style="cursor:pointer">`+
+      `<circle cx="${cx}" cy="${cy}" r="13" fill="${P.bg}" stroke="${P.gold}" stroke-width="1.6"/>`+
+      svgText(cx,cy+4.5,String(r.n),13,P.gold)+`</g>`;
+  });
+  const svgOut=svgOpen(W,H,P)+svg+
+    svgText(10,H-3,'scale: 1 square = 2 paces',8,P.muted,'start',500);
+  const key=rooms.map(r=>S('Room '+r.n,[
+    F('Role',pickTone(ROOM_ROLE)),F('Feature',pickTone(ROOM_FEATURE)),F('Hazard',pickTone(ROOM_HAZARD)),F('Reward',pickTone(ROOM_REWARD))
+  ],{roomkey:String(r.n)}));
+  return {title:'A dungeon, drawn',kicker:'Random dungeon',svg:svgOut,note:'Tap a number to jump to its key. Rooms are suggestions, not walls — redraw anything that does not fit.',sections:key};
+}
+
+/* ---------- five room dungeon ---------- */
+function mapFiveRoom(){
+  const P=themePalette(),W=760,H=420,cell=110;
+  const pos=[[0,2],[2,0.6],[4,2.2],[6,3.6],[8,2]];
+  let svg='';
+  const pts=pos.map(p=>({x:80+p[0]*cell,y:80+p[1]*cell*0.9}));
+  for(let i=1;i<pts.length;i++){
+    svg+=`<path d="M${pts[i-1].x+34} ${pts[i-1].y} C${(pts[i-1].x+pts[i].x)/2} ${pts[i-1].y}, ${(pts[i-1].x+pts[i].x)/2} ${pts[i].y}, ${pts[i].x-34} ${pts[i].y}" fill="none" stroke="${P.muted}" stroke-width="2" stroke-dasharray="7 6"/>`;
+  }
+  pts.forEach((p,i)=>{
+    svg+=`<rect x="${p.x-42}" y="${p.y-38}" width="84" height="76" rx="10" fill="${P.bg2}" stroke="${P.wall}" stroke-width="1.6"/>`;
+    svg+=`<circle cx="${p.x-28}" cy="${p.y-24}" r="11" fill="${P.gold}"/>`;
+    svg+=svgText(p.x-28,p.y-20,String(i+1),11,P.bg);
+    svg+=svgText(p.x+4,p.y+6,['Start','Turn','Find','Setback','Finish'][i],11,P.ink);
+  });
+  return {title:'Five rooms, five beats',kicker:'Five-room dungeon',svg:svgOpen(W,H,P)+svg,note:'One session, five rooms, one shape. Each room has exactly one job.',sections:[
+    S('1. Entrance & warning',[F('What they see',pickTone(ROOM_FEATURE)),F('The warning',pickTone(ROOM_HAZARD))]),
+    S('2. Puzzle or obstacle',[F('The obstacle',pickTone(P_HAZARD)),F('The trick',pickArr(['It opens if you stop trying to open it.','It is a matter of counting, not strength.','The answer is written somewhere obvious.','Someone already solved it; the solution is in the room.']))]),
+    S('3. Discovery',[F('What is found',pickTone(ROOM_REWARD)),F('What it means',pickTone(P_SECRET))]),
+    S('4. Setback',[F('What pushes back',pickTone(Q_OBSTACLE)),F('The cost',pickTone(E_STAKE))]),
+    S('5. Finale',[F('The choice',pickTone(Q_TWIST)),F('The reward',pickTone(Q_REWARD))])
+  ]};
+}
+
+/* ---------- hex map ---------- */
+const HEX_TERRAIN=[
+  {id:'water',label:'Water',w:1},
+  {id:'plain',label:'Open land',w:3},
+  {id:'forest',label:'Woodland',w:6},
+  {id:'hill',label:'Hills',w:5},
+  {id:'mountain',label:'High ground',w:3},
+  {id:'marsh',label:'Marsh',w:2}
+];
+function hexPts(cx,cy,s){
+  const p=[];
+  for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);p.push((cx+s*Math.cos(a)).toFixed(1)+','+(cy+s*Math.sin(a)).toFixed(1));}
+  return p.join(' ');
+}
+function mapHex(){
+  const P=themePalette(),s=30,cols=9,rows=7,w=Math.sqrt(3)*s;
+  const W=Math.ceil(cols*w+w/2)+42,H=Math.ceil(rows*s*1.5+s)+30;
+  let cells=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    let total=0;HEX_TERRAIN.forEach(t=>total+=t.w);let v=rnd()*total,id='plain';
+    for(const t of HEX_TERRAIN){v-=t.w;if(v<=0){id=t.id;break;}}
+    cells.push({r,c,id});
+  }
+  for(let pass=0;pass<2;pass++){
+    cells=cells.map(cell=>{
+      const nb=neighbors(cell,cells);
+      if(nb.length&&rnd()<0.6){
+        const counts={};nb.forEach(n=>counts[n.id]=(counts[n.id]||0)+1);
+        let best=cell.id,bv=0;
+        for(const k in counts){if(counts[k]>bv){bv=counts[k];best=k;}}
+        return Object.assign({},cell,{id:best});
+      }
+      return cell;
+    });
+  }
+  function neighbors(cell,all){
+    const out=[];
+    all.forEach(o=>{
+      if(o===cell)return;
+      const dx=o.c-cell.c,dy=Math.abs(o.r-cell.r);
+      if(dy===0&&Math.abs(dx)<=1)out.push(o);
+      if(dy===1&&cell.c+(cell.r%2?1:-1)===o.c)out.push(o);
+    });
+    return out;
+  }
+  const colorFor=id=>({water:P.water,plain:P.bg2,forest:P.forest,hill:P.hill,mountain:P.mountain,marsh:P.marsh})[id];
+  let svg='';
+  cells.forEach(cell=>{
+    const cx=21+(cell.c+ (cell.r%2?0.5:0))*w+ (cell.r%2?0:0);
+    const x=21+cell.c*w+(cell.r%2?w/2:0)+w/2;
+    const y=18+cell.r*s*1.5+s;
+    svg+=`<polygon points="${hexPts(x,y,s-1)}" fill="${colorFor(cell.id)}" stroke="${P.bg}" stroke-width="2"/>`;
+    if(cell.id==='forest'){
+      svg+=`<path d="M${x-7} ${y+8} L${x} ${y-8} L${x+7} ${y+8} Z" fill="${P.ink}" opacity=".38"/>`;
+      svg+=`<path d="M${x-5} ${y+1} L${x} ${y-11} L${x+5} ${y+1} Z" fill="${P.ink}" opacity=".22"/>`;
+    } else if(cell.id==='mountain'){
+      svg+=`<path d="M${x-10} ${y+9} L${x-2} ${y-9} L${x+3} ${y+1} L${x+6} ${y-5} L${x+12} ${y+9} Z" fill="${P.ink}" opacity=".3"/>`;
+    } else if(cell.id==='water'){
+      svg+=`<path d="M${x-9} ${y} q4 -4 8 0 q4 4 8 0" fill="none" stroke="${P.bg}" stroke-width="1.6" opacity=".8"/>`;
+    } else if(cell.id==='marsh'){
+      for(let i=0;i<3;i++)svg+=`<circle cx="${x-6+i*6}" cy="${y+4-(i%2)*5}" r="2" fill="${P.ink}" opacity=".35"/>`;
+    } else if(cell.id==='hill'){
+      svg+=`<path d="M${x-9} ${y+7} q9 -13 18 0" fill="none" stroke="${P.ink}" stroke-width="1.4" opacity=".4"/>`;
+    }
+  });
+  const labels=[{x:W/2,y:H-8,t:'A region, not a nation'}];
+  const legend=HEX_TERRAIN.map(t=>({c:colorFor(t.id),label:t.label}));
+  const hexes=shuffle(cells.filter(c=>c.id!=='water')).slice(0,4).map((c,i)=>({q:pickTone(P_NAME),f:pickTone(P_FEATURE),h:pickTone(P_HAZARD)}));
+  return {title:'Hex map',kicker:'Overland',svg:svgOpen(W,H,P)+svg+labels.map(l=>svgText(l.x,l.y,l.t,10,P.muted)).join('')+compassRose(W-34,34,20,P),legend:legend,note:'Roll or shade a hex when the party enters it. Terrain is a prompt, not a rule.',sections:hexes.map((h,i)=>S('Marked hex '+(i+1),[F('Landmark',h.q),F('Feature',h.f),F('Obstacle',h.h)]))};
+}
+
+/* ---------- town map ---------- */
+function mapTown(name){
+  const P=themePalette(),W=760,H=520;
+  let svg='';
+  const m=44,street=14,block=88,cols=7,rows=5;
+  svg+=`<path d="M-20 ${H*0.78} C 180 ${H*0.55}, 300 ${H*0.95}, 520 ${H*0.7} S 720 ${H*0.5}, ${W+20} ${H*0.62}" fill="none" stroke="${P.water}" stroke-width="26" opacity=".75"/>`;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const x=m+c*(block+street),y=m+r*(block+street);
+    const park=(c===2&&r===1)||(c===5&&r===3)||(c===4&&r===0);
+    if(park){
+      svg+=`<rect x="${x}" y="${y}" width="${block}" height="${block}" rx="8" fill="${P.forest}" opacity=".55"/>`;
+      svg+=`<circle cx="${x+block/2}" cy="${y+block/2}" r="17" fill="${P.forest}"/><circle cx="${x+block/2}" cy="${y+block/2}" r="9" fill="${P.bg2}" opacity=".3"/>`;
+      continue;
+    }
+    const n=1+rint(3);
+    for(let i=0;i<n;i++){
+      const bw=block/n-6,bh=block-14-rint(18);
+      const bx=x+4+i*(block/n)+3,by=y+8+rint(6);
+      svg+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${P.bg2}" stroke="${P.wall}" stroke-width="1.2"/>`;
+      svg+=`<path d="M${bx} ${by+8} L${bx+bw/2} ${by-2} L${bx+bw} ${by+8}" fill="${P.hill}" stroke="${P.wall}" stroke-width="1"/>`;
+      if(rnd()<0.5)svg+=`<rect x="${bx+bw*0.3}" y="${by+bh*0.45}" width="${bw*0.4}" height="${bh*0.3}" fill="${P.gold}" opacity=".18"/>`;
+    }
+  }
+  const marks=shuffle([{c:1,r:0,t:'Market'},{c:4,r:2,t:'The Hall'},{c:0,r:3,t:'The Inn'},{c:6,r:1,t:'The Gate'},{c:3,r:4,t:'The Well'},{c:5,r:2,t:'The Library'}]).slice(0,5);
+  marks.forEach(k=>{
+    const x=m+k.c*(block+street)+block/2,y=m+k.r*(block+street)+block/2;
+    svg+=`<circle cx="${x}" cy="${y}" r="4" fill="${P.gold}"/>`;
+    svg+=svgText(x,y-10,k.t,10,P.ink);
+  });
+  svg+=svgText(m,26,name,15,P.ink,'start',700);
+  svg+=svgText(W-m,H-14,'not to scale — nothing here is',9,P.muted,'end',500);
+  svg+=compassRose(W-38,40,18,P);
+  return {title:name,kicker:'Town map',svg:svgOpen(W,H,P)+svg,note:'Every marked place can be replaced with something from your own game.',sections:[
+    S('The town',[F('Name',name,'big'),F('Quirk',pickTone(TOWN_QUIRK)),F('Trouble',pickTone(TOWN_TROUBLE))]),
+    S('Places worth a scene',[F('First',pickTone(P_NAME)),F('Second',pickTone(P_NAME)),F('Third',pickTone(P_NAME))]),
+    S('People',[F('One',pickTone(FIRST)+' '+pickTone(LAST)+', '+pickTone(ROLE)),F('Two',pickTone(FIRST)+' '+pickTone(LAST)+', '+pickTone(ROLE))])
+  ]};
+}
+
+/* ---------- fantasy region map ---------- */
+function mapFantasy(realm){
+  const P=themePalette(),W=800,H=560;
+  let svg='';
+  const coast=`M0 0 L${W} 0 L${W} 120 C 690 150, 640 190, 600 240 C 560 292, 610 340, 560 392 C 510 444, 430 430, 380 470 C 330 512, 270 500, 210 520 L0 ${H} Z`;
+  svg+=`<path d="${coast}" fill="${P.bg2}" stroke="${P.ink}" stroke-width="1.4" opacity=".95"/>`;
+  svg+=`<path d="M${W} 120 C 690 150, 640 190, 600 240 C 560 292, 610 340, 560 392 C 510 444, 430 430, 380 470 C 330 512, 270 500, 210 520" fill="none" stroke="${P.water}" stroke-width="3" opacity=".8"/>`;
+  // mountains
+  for(let i=0;i<7;i++){
+    const x=180+i*52+rint(18),y=150+rint(40);
+    svg+=`<path d="M${x-26} ${y+26} L${x} ${y-24-rint(14)} L${x+26} ${y+26} Z" fill="${P.mountain}" stroke="${P.ink}" stroke-width="1" opacity=".9"/>`;
+    svg+=`<path d="M${x-8} ${y-4} L${x} ${y-22} L${x+8} ${y-4}" fill="none" stroke="${P.bg}" stroke-width="1.6" opacity=".7"/>`;
+  }
+  // forest
+  for(let i=0;i<26;i++){
+    const x=120+rint(520),y=260+rint(240);
+    if(x>600&&y<330)continue;
+    svg+=`<path d="M${x-7} ${y+6} L${x} ${y-10} L${x+7} ${y+6} Z" fill="${P.forest}" stroke="${P.ink}" stroke-width=".6" opacity=".85"/>`;
+  }
+  // river
+  svg+=`<path d="M340 120 C 360 200, 330 250, 360 310 C 390 370, 350 420, 380 470" fill="none" stroke="${P.water}" stroke-width="5" opacity=".85" stroke-linecap="round"/>`;
+  // road
+  svg+=`<path d="M90 500 C 180 430, 260 380, 330 330 C 400 280, 470 250, 540 210" fill="none" stroke="${P.road}" stroke-width="7" opacity=".9" stroke-linecap="round" stroke-dasharray="1 10"/>`;
+  svg+=svgText(150,90,realm,22,P.ink,'start',700);
+  svg+=svgText(150,112,'a realm in outline',10,P.muted,'start',500);
+  const spots=[{x:210,y:470,t:pickTone(TOWN_NAME)},{x:500,y:390,t:pickTone(P_NAME)},{x:620,y:250,t:pickTone(P_NAME)}];
+  spots.forEach(s=>{
+    svg+=`<circle cx="${s.x}" cy="${s.y}" r="4.5" fill="${P.gold}" stroke="${P.ink}" stroke-width="1"/>`;
+    svg+=svgText(s.x,s.y-10,s.t,10,P.ink);
+  });
+  svg+=compassRose(W-60,90,30,P);
+  svg+=`<rect x="${W-120}" y="${H-52}" width="86" height="6" fill="${P.ink}" opacity=".5"/><rect x="${W-120}" y="${H-52}" width="43" height="6" fill="${P.gold}"/>`;
+  svg+=svgText(W-77,H-38,'10 leagues',8,P.muted);
+  return {title:realm,kicker:'Region map',svg:svgOpen(W,H,P)+svg,note:'Mountains, woods, a river, a road and three places. Add one thing that should not be there.',sections:[
+    S('The land',[F('Realm',realm,'big'),F('Land',pickTone(REALM_LAND)),F('Wonder',pickTone(REALM_WONDER))]),
+    S('The trouble',[F('What is happening',pickTone(REALM_TROUBLE)),F('Who is blamed',pickArr(['a neighbouring house','the last ruler','the guild that moved away','a rumour nobody will name','the person who built the bridge']))]),
+    S('Three places',spots.map((s,i)=>F(['One','Two','Three'][i],s.t)))
+  ]};
+}
+
+/* ---------- treasure map ---------- */
+function mapTreasure(){
+  const P=themePalette(),W=720,H=500;
+  let svg='';
+  svg+=`<path d="M10 12 Q 360 2 710 14 L 708 486 Q 350 496 12 488 Z" fill="${P.bg2}" stroke="${P.wall}" stroke-width="2"/>`;
+  svg+=`<path d="M20 22 Q 360 12 700 24 L 698 476 Q 350 486 22 478 Z" fill="none" stroke="${P.gold}" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/>`;
+  // sea
+  svg+=`<path d="M20 300 C 120 290, 170 330, 240 320 C 310 310, 360 350, 430 340 L 430 478 L 22 478 Z" fill="${P.water}" opacity=".55"/>`;
+  for(let i=0;i<8;i++)svg+=`<path d="M${60+i*40} ${360+rint(70)} q 10 -6 20 0" fill="none" stroke="${P.ink}" stroke-width="1" opacity=".25"/>`;
+  // island
+  svg+=`<path d="M470 200 C 520 170, 560 200, 556 240 C 552 280, 500 292, 476 270 C 452 248, 448 224, 470 200 Z" fill="${P.forest}" opacity=".5" stroke="${P.wall}" stroke-width="1.2"/>`;
+  // path
+  svg+=`<path d="M120 420 C 200 380, 180 330, 260 300 C 340 270, 330 220, 420 200 C 470 190, 500 210, 520 232" fill="none" stroke="${P.wall}" stroke-width="2" stroke-dasharray="8 7"/>`;
+  const steps=[[120,420],[260,300],[420,200],[520,232]];
+  steps.forEach((s,i)=>{svg+=`<circle cx="${s[0]}" cy="${s[1]}" r="9" fill="${P.bg}" stroke="${P.wall}" stroke-width="1.4"/>`+svgText(s[0],s[1]+4,String(i+1),10,P.ink);});
+  svg+=`<g transform="translate(528 238)"><path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="${P.wall}" stroke-width="4" stroke-linecap="round"/></g>`;
+  // tree + rocks
+  svg+=`<g transform="translate(180 250)"><path d="M-12 8 L0 -18 L12 8 Z" fill="${P.forest}" stroke="${P.wall}" stroke-width="1.2"/></g>`;
+  svg+=`<g transform="translate(360 400)"><path d="M-10 6 L-4 -6 L2 2 L8 -8 L14 6 Z" fill="${P.mountain}" stroke="${P.wall}" stroke-width="1"/></g>`;
+  svg+=svgText(360,60,'The Isle of Something',20,P.ink,'middle',700);
+  svg+=svgText(360,82,'being an honest account of where it is not',9,P.muted);
+  svg+=svgText(90,60,'start here',9,P.muted,'start');
+  svg+=svgText(528,268,'buried',9,P.wall);
+  svg+=`<g transform="translate(650 430)"><circle r="22" fill="none" stroke="${P.gold}" stroke-width="1"/><path d="M0 -16 L0 16 M-16 0 L16 0" stroke="${P.gold}" stroke-width="1"/></g>`;
+  return {title:'A treasure map',kicker:'Hand-drawn',svg:svgOpen(W,H,P)+svg,note:'A map is a promise with a route attached. The X is the least interesting part.',sections:[
+    S('What is buried',[F('The prize',pickTone(I_NAME)),F('Why it was hidden',pickTone(P_SECRET))]),
+    S('The way there',[F('First landmark',pickTone(P_NAME)),F('Second landmark',pickArr(['the tree that leans','the stone with a face','the ford that is not a ford','the last house before the moor'])),F('The last step',pickArr(['walk away from it','count nine paces from the water','wait until the tide turns','ask the person who drew the map']))]),
+    S('Who else wants it',[F('Rival',pickTone(F_RIVAL)),F('What they know',pickTone(RUMOR))])
+  ]};
+}
+
+/* ---------- topo scan ---------- */
+function mapTopo(){
+  const P=themePalette(),W=720,H=500;
+  let svg='';
+  for(let gx=40;gx<W-20;gx+=40)svg+=`<line x1="${gx}" y1="30" x2="${gx}" y2="${H-30}" stroke="${P.ink}" stroke-width=".4" opacity=".12"/>`;
+  for(let gy=30;gy<H-20;gy+=40)svg+=`<line x1="40" y1="${gy}" x2="${W-20}" y2="${gy}" stroke="${P.ink}" stroke-width=".4" opacity=".12"/>`;
+  const peaks=[{x:250,y:250,r:120,e:1480},{x:520,y:300,r:150,e:920},{x:430,y:150,r:90,e:1710}];
+  peaks.forEach((pk,pi)=>{
+    for(let ring=6;ring>=1;ring--){
+      const rr=pk.r*ring/6;
+      let d='';
+      const steps=22;
+      for(let i=0;i<=steps;i++){
+        const a=i/steps*Math.PI*2;
+        const wob=1+Math.sin(i*2.3+pi)*0.06+Math.sin(i*5.1+ring)*0.035;
+        const x=pk.x+Math.cos(a)*rr*wob,y=pk.y+Math.sin(a)*rr*wob*0.86;
+        d+=(i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';
+      }
+      svg+=`<path d="${d}Z" fill="none" stroke="${P.mountain}" stroke-width="${ring===6?2:1.1}" opacity="${0.35+ring*0.08}"/>`;
+    }
+    svg+=`<circle cx="${pk.x}" cy="${pk.y}" r="3" fill="${P.wall}"/>`;
+    svg+=svgText(pk.x+6,pk.y-6,String(pk.e)+' m',9,P.muted,'start');
+  });
+  svg+=compassRose(W-56,H-56,22,P);
+  svg+=svgText(46,26,'TOPO // SCAN',11,P.gold,'start',700);
+  svg+=svgText(W-46,26,'sector 9 · survey 04',9,P.muted,'end');
+  return {title:'Survey map',kicker:'Topographic',svg:svgOpen(W,H,P)+svg,note:'Contour lines are a mood. The numbers are a promise about how tired everyone will be.',sections:[
+    S('The survey',[F('Terrain',pickTone(REALM_LAND)),F('Hazard on the approach',pickTone(P_HAZARD))]),
+    S('What the map does not show',[F('Hidden',pickTone(P_SECRET)),F('Who made it',pickTone(ROLE))])
+  ]};
+}
+
+/* ---------- star chart ---------- */
+function mapStars(){
+  const P=themePalette(),W=720,H=560,cx=W/2,cy=H/2+6,R=230;
+  let svg='';
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${P.bg2}" stroke="${P.gold}" stroke-width="1.2" opacity=".9"/>`;
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${R*0.72}" fill="none" stroke="${P.gold}" stroke-width=".6" opacity=".45"/>`;
+  svg+=`<circle cx="${cx}" cy="${cy}" r="${R*0.4}" fill="none" stroke="${P.gold}" stroke-width=".6" opacity=".3"/>`;
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    svg+=`<line x1="${cx+Math.cos(a)*R}" y1="${cy+Math.sin(a)*R}" x2="${cx+Math.cos(a)*R*0.94}" y2="${cy+Math.sin(a)*R*0.94}" stroke="${P.gold}" stroke-width="1.6" opacity=".7"/>`;
+  }
+  const stars=[];
+  for(let i=0;i<46;i++){
+    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*R*0.92;
+    stars.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,s:rnd()<0.12?2.6:rnd()<0.5?1.6:1});
+  }
+  // constellation: pick 7 stars in a rough chain
+  const cst=shuffle(stars).slice(0,7).sort((a,b)=>a.x-b.x);
+  let path='';
+  cst.forEach((s,i)=>{path+=(i===0?'M':'L')+s.x.toFixed(1)+' '+s.y.toFixed(1)+' ';});
+  svg+=`<path d="${path}" fill="none" stroke="${P.gold}" stroke-width="1.6" opacity=".85"/>`;
+  stars.forEach(s=>{
+    svg+=`<circle cx="${s.x}" cy="${s.y}" r="${s.s}" fill="${P.ink}" opacity="${s.s>2?.9:.65}"/>`;
+    if(s.s>2)svg+=`<circle cx="${s.x}" cy="${s.y}" r="${s.s*2.6}" fill="${P.gold}" opacity=".12"/>`;
+  });
+  cst.forEach((s,i)=>{if(i%2===0)svg+=svgText(s.x,s.y-10,pickArr(['Ash','Bel','Cor','Dun','Ember','Fen','Gil','Hal','Iri','Jor','Kes','Lum','Mar','Nym','Orr','Pel','Quil','Ryn','Sol','Tam','Ura','Ves','Wyn','Yar']),8,P.ink)});
+  svg+=svgText(cx,R*2+4+10,'The Long Threshing Floor',12,P.ink,'middle',700);
+  return {title:'Star chart',kicker:'Night sky',svg:svgOpen(W,H,P)+svg,note:'A constellation is a story with a shape. Name the one you drew and decide what it remembers.',sections:[
+    S('The constellation',[F('Name',pickTone(SIGIL_NAME)),F('What it marks',pickTone(OMEN_MEAN)),F('When it rises',pickArr(['at the turn of the season','on the longest night','just before the rains','for one week, every nine years']))]),
+    S('What travellers say',[F('Rumour',pickTone(RUMOR)),F('Who reads it best',pickTone(ROLE))])
+  ]};
+}
+
+/* ---------- register map tools ---------- */
+tool({id:'dungeon',group:'maps',icon:'\u25a6',name:'Random Dungeon',desc:'A drawn map with numbered rooms and a key. Tap a number to read that room.',kind:'map',fn:mapDungeon});
+tool({id:'fiveroom',group:'maps',icon:'\u2460',name:'Five-Room Dungeon',desc:'Five rooms, five jobs, one session. The classic shape, drawn and keyed.',kind:'map',fn:mapFiveRoom});
+tool({id:'hexmap',group:'maps',icon:'\u2b21',name:'Hex Map',desc:'A region in hexes with terrain and four marked landmarks.',kind:'map',fn:mapHex});
+tool({id:'townmap',group:'maps',icon:'\u25a9',name:'Town Map',desc:'Blocks, streets, a river and five marked places worth a scene.',kind:'map',fn:()=>mapTown(pickTone(TOWN_NAME))});
+tool({id:'fantasymap',group:'maps',icon:'\u26f0',name:'Fantasy Map',desc:'A coastline, mountains, forest, a river, a road and three places.',kind:'map',fn:()=>mapFantasy(pickTone(REALM_NAME))});
+tool({id:'treasuremap',group:'maps',icon:'\u2717',name:'Treasure Map',desc:'A hand-drawn route with waypoints, a landmark and an X.',kind:'map',fn:mapTreasure});
+tool({id:'topo',group:'maps',icon:'\u2248',name:'Topo Scan',desc:'Contour lines and elevations for a patch of difficult ground.',kind:'map',fn:mapTopo});
+tool({id:'starchart',group:'maps',icon:'\u2726',name:'Star Chart',desc:'A night sky with a named constellation and a story attached.',kind:'map',fn:mapStars});
+/* ============ MituPlay — table, oracle, world engines, UI ============ */
+
+/* ---------- history & timeline tools ---------- */
+tool({id:'history',group:'world',icon:'\u231b',name:'History Engine',desc:'Run a realm decade by decade. Events move the numbers underneath, so a golden age has to be earned.',kind:'history'});
+tool({id:'timeline',group:'world',icon:'\u29d6',name:'Timeline Maker',desc:'A dated timeline you can extend. Each entry is a decade and the thing that changed it.',kind:'timeline'});
+
+tool({id:'spell',group:'lore',icon:'\u2727',name:'Spell or Trick',desc:'A small magic with a clear effect, a visible tell, and a cost that makes it interesting.',kind:'roll',
+ roll:()=>{
+  const nm=pickArr(['Whispering Step','Pocket of Weather','The Second Shadow','Borrowed Voice','Small Thunder','The Kindly Light','Tangle','Unstuck','Nine Notes','The Long Spoon','Paper Boats','The Quiet Door','Hearth Hand','Counting Stars','The Honest Mirror']);
+  return {title:nm,kicker:'Spell or trick',sections:[
+    S('',[F('Name',nm,'big'),F('Effect',pickArr(['You move without making a sound until you speak.','You can tell exactly what the weather will be in one hour.','Your shadow acts a moment before you do, and is usually right.','You can repeat a sentence in someone else\u2019s voice, once.','A small clap of thunder, loud enough to startle, never to hurt.','A light that only you can see, and only when you are afraid.','Ropes, laces and threads tie themselves in a neat knot.','One knot in your sight comes undone.','You can play any tune you have heard once, badly but recognisably.','Anything you stir with it tastes of the last good meal you had.'])),F('Tell',pickArr(['Your fingertips go cold.','You taste copper.','A bell rings somewhere, faintly.','Your hair stands up on one side.','The nearest candle gutters.']))]),
+    S('The cost',[F('What it takes',pickArr(['A memory you would rather keep.','Your voice, for an hour.','The next thing you eat tastes of nothing.','You cannot lie until sunrise.','Someone you love forgets one small thing about you.'])),F('Who taught it',pickTone(ROLE)),F('Why it is not common',pickArr(['It only works once a day.','It requires a promise to be kept.','It is considered rude where it comes from.','Nobody agrees on whether it is real.']))])
+  ]};
+ }});
+
+/* ---------- groups ---------- */
+const GROUPS=[
+  {id:'oracle',name:'Ask the Oracle',blurb:'When you would rather not decide alone'},
+  {id:'people',name:'People',blurb:'Names, characters, factions'},
+  {id:'places',name:'Places',blurb:'Where the story happens'},
+  {id:'stories',name:'Stories',blurb:'Quests, sessions, mysteries'},
+  {id:'lore',name:'Lore & Objects',blurb:'Rumours, omens, wonders'},
+  {id:'world',name:'World & History',blurb:'Realms, faiths, decades'},
+  {id:'maps',name:'Maps',blurb:'Drawn at the table'}
+];
+
+function toolById(id){return TOOLS.find(t=>t.id===id);}
+
+/* ---------- oracle ---------- */
+function renderOracle(){
+  const el=document.getElementById('toolbody');
+  el.innerHTML=`
+   <div class="oracle-wrap">
+    <label class="sec-h" for="oq">Your question (optional)</label>
+    <textarea class="oracle-q" id="oq" rows="2" placeholder="Does the bridge hold until morning?"></textarea>
+    <div style="margin:12px 0 6px" class="sec-h">How likely is it?</div>
+    <div class="chips" id="oddsrow">${ODDS.map((o,i)=>`<button class="chip ${i===state.odds?'on':''}" data-odds="${i}">${o.k}</button>`).join('')}</div>
+    <div class="toolbar2"><button class="btn primary" id="askbtn">Ask the oracle</button><button class="btn" id="twistbtn">Give me a twist</button><span class="note" id="oddsnote">${ODDS[state.odds].c}% chance</span></div>
+    <div id="oresult"></div>
+    <div class="log"><div class="sec-h">This session</div><div id="olog"><div class="note">No questions yet.</div></div></div>
+    <div class="rcard" style="margin-top:18px">
+      <div class="sec">
+        <div class="sec-h">Challenge track</div>
+        <p class="note" style="margin:0 0 10px">Name the thing standing in the way. Mark progress as you work at it. When you face it, the track decides how it goes.</p>
+        <input id="trackname" placeholder="The bridge holds until morning" style="width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:.95rem;color:var(--ink)">
+        <div class="track" id="trackboxes" style="margin:12px 0">${Array.from({length:10}).map((_,i)=>`<i data-box="${i}"></i>`).join('')}</div>
+        <div class="toolbar2" style="margin:0">
+          <button class="btn small" id="trackadd">Mark progress</button>
+          <button class="btn small" id="trackroll">Face the challenge</button>
+          <button class="btn small ghost" id="trackclear">Reset</button>
+        </div>
+        <div id="trackres" class="prose" style="margin-top:12px"></div>
+      </div>
+    </div>
+   </div>`;
+  document.querySelectorAll('#oddsrow .chip').forEach(b=>b.addEventListener('click',()=>{
+    state.odds=+b.dataset.odds;
+    document.querySelectorAll('#oddsrow .chip').forEach(x=>x.classList.toggle('on',x===b));
+    document.getElementById('oddsnote').textContent=ODDS[state.odds].c+'% chance';
+  }));
+  document.getElementById('askbtn').addEventListener('click',askOracle);
+  document.getElementById('twistbtn').addEventListener('click',()=>{
+    state.oracleCount=(state.oracleCount||0)+1;
+    RNG=mulberry32(hashStr(state.seed+'|twist|'+state.oracleCount));
+    beginTone();
+    const focus=pickTone(EV_FOCUS),type=pickTone(EV_TYPE);
+    document.getElementById('oresult').innerHTML=
+      `<div class="rcard" style="margin-top:0"><div class="rcard-head"><div class="t">A twist</div><div class="k">Random event</div></div>`+
+      `<div class="sec"><p class="prose">${esc(cap(type))}</p><p class="prose" style="margin-top:8px">It concerns <b>${esc(focus)}</b>.</p></div></div>`;
+  });
+  document.getElementById('oq').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();askOracle();}});
+  document.getElementById('trackadd').addEventListener('click',()=>{state.track.filled=Math.min(10,state.track.filled+1);renderTrack();});
+  document.getElementById('trackroll').addEventListener('click',trackResolve);
+  document.getElementById('trackclear').addEventListener('click',()=>{state.track={name:'',filled:0};document.getElementById('trackname').value='';document.getElementById('trackres').innerHTML='';renderTrack();});
+  document.getElementById('trackname').addEventListener('input',e=>{state.track.name=e.target.value;});
+  document.getElementById('trackname').value=state.track.name||'';
+  renderTrack();
+  renderOracleLog();
+}
+function verdictFor(roll,c){
+  if(roll<=c){
+    if(roll<=c*0.45)return {v:'Yes, and…',tone:'yes',sub:'A clear yes, with something extra in the party\u2019s favour.'};
+    if(roll<=c*0.82)return {v:'Yes',tone:'yes',sub:'It happens, as asked.'};
+    return {v:'Yes, but…',tone:'yes',sub:'It happens, and there is a cost or a catch.'};
+  }
+  const d=100-c,over=roll-c;
+  if(over<=d*0.45)return {v:'No, but…',tone:'no',sub:'It does not happen, but something else becomes possible.'};
+  if(over<=d*0.82)return {v:'No',tone:'no',sub:'It does not happen.'};
+  return {v:'No, and…',tone:'no',sub:'It does not happen, and the situation gets worse.'};
+}
+function askOracle(){
+  state.oracleCount=(state.oracleCount||0)+1;
+  RNG=mulberry32(hashStr(state.seed+'|oracle|'+state.oracleCount));
+  const q=document.getElementById('oq').value.trim();
+  const c=ODDS[state.odds].c;
+  const roll=d(100);
+  const v=verdictFor(roll,c);
+  beginTone();
+  const a=pickTone(O_ACTION),ds=pickTone(O_DESC);
+  const isDouble=roll%11===0;
+  let extra='';
+  if(isDouble){
+    const focus=pickTone(EV_FOCUS),type=pickTone(EV_TYPE);
+    extra=`<div class="event-tag">Twist</div><p class="prose" style="margin:10px 0 0">${cap(type)} It concerns <b>${focus}</b>.</p>`;
+  }
+  const html=`
+   <div class="verdict">
+     <div class="dice">d100 = ${roll} &nbsp;·&nbsp; ${c}% chance</div>
+     <div class="big">${v.v}</div>
+     <div class="sub">${v.sub}</div>
+     <div class="words"><span class="wordpill">${a}</span><span class="wordpill">${ds}</span></div>
+     <div class="sub" style="margin-top:10px;font-size:.82rem">Read the two words as the shape of the answer, not a sentence.</div>
+     ${extra}
+   </div>`;
+  document.getElementById('oresult').innerHTML=html;
+  state.oracleLog.unshift({q:q||'(unspoken question)',v:v.v,roll:roll,a:a,ds:ds});
+  if(state.oracleLog.length>12)state.oracleLog.pop();
+  renderOracleLog();
+}
+function renderOracleLog(){
+  const el=document.getElementById('olog');
+  if(!el)return;
+  if(!state.oracleLog.length){el.innerHTML='<div class="note">No questions yet.</div>';return;}
+  el.innerHTML=state.oracleLog.map(l=>`<div class="log-item"><span class="v">${l.v}</span><span class="q">${esc(l.q)} <span style="opacity:.7">· ${l.a} / ${l.ds}</span></span></div>`).join('');
+}
+function renderTrack(){
+  document.querySelectorAll('#trackboxes i').forEach((b,i)=>b.classList.toggle('on',i<state.track.filled));
+}
+function trackResolve(){
+  state.oracleCount=(state.oracleCount||0)+1;
+  RNG=mulberry32(hashStr(state.seed+'|track|'+state.oracleCount));
+  const roll=d(10),filled=state.track.filled;
+  const name=state.track.name||'the challenge';
+  let head,body;
+  if(filled>=10){head='It holds';body='The track is full. You do not need to roll — this one is yours.';}
+  else if(roll<=filled-3){head='Strong hit';body='It holds, and better than you hoped. Take something extra.';}
+  else if(roll<=filled){head='Weak hit';body='It holds, but it costs. Choose what you give up.';}
+  else{head='Miss';body='It does not hold. The situation moves against you — and the story is not over.';}
+  document.getElementById('trackres').innerHTML=
+    `<div class="verdict" style="padding:16px;margin:0"><div class="dice">d10 = ${roll} · track ${filled}/10</div><div class="big" style="font-size:1.5rem">${head}</div><div class="sub">${esc(body)}</div></div>`+
+    `<p class="note" style="margin:8px 0 0">${esc(name)}</p>`;
+}
+
+/* ---------- history engine ---------- */
+function initHist(){
+  if(state.hist)return;
+  state.hist={realm:pickTone(REALM_NAME),decade:0,stats:{Bounty:5,Harmony:5,Lore:5,Valor:5},log:[]};
+  RNG=mulberry32(hashStr(state.seed+'|histinit'));
+  beginTone();
+  state.hist.realm=pickTone(REALM_NAME);
+}
+function renderHistory(){
+  initHist();
+  const h=state.hist;
+  const era=h.decade<3?'The first years':h.decade<6?'The middle years':h.decade<10?'The strained years':'The long memory';
+  const avg=(h.stats.Bounty+h.stats.Harmony+h.stats.Lore+h.stats.Valor)/4;
+  const state0=avg>=8?'A golden age, and everyone knows it':avg<=3?'A hard century. People are kind about it':'Holding steady';
+  const el=document.getElementById('toolbody');
+  el.innerHTML=`
+    <div class="rcard">
+      <div class="rcard-head"><div class="t">${esc(h.realm)}</div><div class="k">${era} · decade ${h.decade}</div></div>
+      <div class="sec">
+        <div class="stats">
+          ${Object.keys(h.stats).map(k=>`<div class="stat"><div class="n">${k}</div><div class="v">${h.stats[k]}</div><div class="bar"><i style="width:${h.stats[k]*10}%"></i></div></div>`).join('')}
+        </div>
+        <p class="note" style="margin:10px 0 0">${state0}.</p>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Chronicle</div>
+        <div id="histlog">${h.log.length?h.log.map((e,i)=>`<div class="log-item"><span class="v">Decade ${e.d}</span><span class="q">${esc(e.t)}</span></div>`).join(''):'<div class="note">Nothing has happened yet. That is also a kind of history.</div>'}</div>
+      </div>
+      <div class="sec" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="advbtn">Advance a decade</button>
+        <button class="btn" id="histcopy">Copy chronicle</button>
+        <button class="btn" id="histnew">New realm</button>
+      </div>
+    </div>`;
+  document.getElementById('advbtn').addEventListener('click',advanceDecade);
+  document.getElementById('histnew').addEventListener('click',()=>{state.hist=null;state.seed=newSeed();saveSeed();initHist();renderHistory();});
+  document.getElementById('histcopy').addEventListener('click',()=>{copyText(histText());toast('Chronicle copied');});
+}
+function advanceDecade(){
+  const h=state.hist;
+  h.decade++;
+  RNG=mulberry32(hashStr(state.seed+'|hist|'+h.decade+'|'+h.realm));
+  const ev=pickArr(HIST_EVENTS);
+  const applied={};
+  for(const k in ev.d){
+    const key=k.charAt(0).toUpperCase()+k.slice(1);
+    const v=Math.max(1,Math.min(10,h.stats[key]+ev.d[k]));
+    applied[key]=v-h.stats[key];h.stats[key]=v;
+  }
+  const delta=Object.keys(applied).filter(k=>applied[k]!==0).map(k=>(applied[k]>0?'+':'')+applied[k]+' '+k).join(', ');
+  h.log.unshift({d:h.decade,t:ev.t+(delta?' ('+delta+')':'')});
+  renderHistory();
+}
+function histText(){
+  const h=state.hist;
+  let t='CHRONICLE OF '+h.realm.toUpperCase()+'\n';
+  h.log.slice().reverse().forEach(e=>{t+='Decade '+e.d+': '+e.t+'\n';});
+  t+='\nBounty '+h.stats.Bounty+' · Harmony '+h.stats.Harmony+' · Lore '+h.stats.Lore+' · Valor '+h.stats.Valor+'\n';
+  return t;
+}
+
+/* ---------- timeline ---------- */
+function initTimeline(){
+  if(state.timeline)return;
+  state.timeline={entries:[],year:-120};
+  RNG=mulberry32(hashStr(state.seed+'|timeline'));
+  extendTimeline(6,true);
+}
+function extendTimeline(n,initial){
+  const t=state.timeline;
+  RNG=mulberry32(hashStr(state.seed+'|tl|'+t.entries.length));
+  for(let i=0;i<n;i++){
+    t.year+=10+rint(30);
+    const ev=pickArr(HIST_EVENTS);
+    t.entries.push({y:t.year,t:ev.t});
+  }
+}
+function renderTimeline(){
+  initTimeline();
+  const t=state.timeline;
+  const el=document.getElementById('toolbody');
+  el.innerHTML=`
+   <div class="rcard">
+     <div class="rcard-head"><div class="t">A timeline</div><div class="k">${t.entries.length} entries</div></div>
+     <div class="sec"><div class="sec-h">Chronicle</div>
+       ${t.entries.map(e=>`<div class="log-item"><span class="v">Year ${e.y}</span><span class="q">${esc(e.t)}</span></div>`).join('')}
+     </div>
+     <div class="sec" style="display:flex;gap:8px;flex-wrap:wrap">
+       <button class="btn primary" id="tlext">Add more years</button>
+       <button class="btn" id="tlcop">Copy</button>
+       <button class="btn" id="tlnew">New timeline</button>
+     </div>
+   </div>`;
+  document.getElementById('tlext').addEventListener('click',()=>{extendTimeline(4);renderTimeline();});
+  document.getElementById('tlnew').addEventListener('click',()=>{state.timeline=null;state.seed=newSeed();saveSeed();renderTimeline();});
+  document.getElementById('tlcop').addEventListener('click',()=>{
+    copyText('TIMELINE\n'+t.entries.map(e=>'Year '+e.y+': '+e.t).join('\n'));
+    toast('Timeline copied');
+  });
+}
+
+/* ---------- rendering ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function ico(s){return s+'\uFE0E';}
+function applyTone(tone){
+  state.tone=tone;
+  try{localStorage.setItem('mitu.tone',tone);}catch(e){}
+  document.querySelectorAll('#tonedial button').forEach(x=>x.classList.toggle('on',x.dataset.tone===tone));
+  const sel=document.getElementById('toneselect');if(sel)sel.value=tone;
+  if(state.tool){const t=toolById(state.tool);if(t&&(t.kind==='roll'||t.kind==='map'))rollTool(t);}
+}
+function renderResult(res){
+  state.current=res;
+  const el=document.getElementById('result');
+  if(!el)return;
+  let html=`<div class="result"><div class="rcard"><div class="rcard-head"><div class="t">${esc(res.title)}</div><div class="k">${esc(res.kicker||'')}</div></div>`;
+  if(res.svg){
+    html+=`<div class="mapbox" id="mapbox">${res.svg}`;
+    if(res.legend)html+=`<div class="legend">${res.legend.map(l=>`<span><i style="background:${l.c}"></i>${esc(l.label)}</span>`).join('')}</div>`;
+    html+=`<div class="map-actions"><button class="btn small" id="svgsave">Download SVG</button></div></div>`;
+    if(res.note)html+=`<p class="mapnote">${esc(res.note)}</p>`;
+  }
+  html+=res.sections.map(sec=>{
+    const inner=sec.items.map(it=>`<div class="field ${it.cls||''}" ${sec.roomkey?'data-roomkey="'+sec.roomkey+'"':''}><div class="lab">${esc(it.label)}</div><div class="val">${esc(it.value)}</div></div>`).join('');
+    if(sec.fold)return `<details class="sec"><summary class="sec-h">${esc(sec.title)}</summary>${inner}</details>`;
+    return `<div class="sec">${sec.title?`<h3 class="sec-h">${esc(sec.title)}</h3>`:''}${inner}</div>`;
+  }).join('');
+  html+='</div></div>';
+  el.innerHTML=html;
+  const sv=document.getElementById('svgsave');
+  if(sv)sv.addEventListener('click',()=>downloadSVG(res.svg,res.title));
+  if(res.note&&!res.svg)el.querySelector('.rcard').insertAdjacentHTML('beforeend',`<p class="mapnote" style="padding:0 18px 14px">${esc(res.note)}</p>`);
+  const box=document.getElementById('mapbox');
+  if(box)box.querySelectorAll('.droom').forEach(d=>d.addEventListener('click',()=>{
+    const n=d.dataset.room;
+    box.querySelectorAll('.droom').forEach(o=>o.classList.toggle('sel',o===d));
+    document.querySelectorAll('[data-roomkey]').forEach(k=>k.classList.remove('hl'));
+    const key=document.querySelector('[data-roomkey="'+n+'"]');
+    if(key){key.classList.add('hl');key.scrollIntoView({behavior:'smooth',block:'center'});}
+  }));
+}
+
+function currentText(){
+  const r=state.current;if(!r)return '';
+  let t=r.title.toUpperCase()+'\n';
+  if(r.kicker)t+=r.kicker+'\n';
+  t+='\n';
+  r.sections.forEach(s=>{
+    if(s.title)t+=s.title.toUpperCase()+'\n';
+    s.items.forEach(i=>{t+=i.label+': '+i.value+'\n';});
+    t+='\n';
+  });
+  return t.trim();
+}
+function downloadSVG(svg,name){
+  const blob=new Blob([svg],{type:'image/svg+xml'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(name||'mituplay-map').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+/* ---------- favourites ---------- */
+function loadFavs(){try{state.favs=JSON.parse(localStorage.getItem('mitu.favs.v1')||'[]');}catch(e){state.favs=[];}}
+function saveFavs(){localStorage.setItem('mitu.favs.v1',JSON.stringify(state.favs));}
+function saveCurrent(){
+  if(!state.current){toast('Nothing to save yet');return;}
+  state.favs.unshift({id:state.tool,name:state.current.title,kicker:state.current.kicker,sections:state.current.sections,seed:state.seed,ts:Date.now()});
+  if(state.favs.length>60)state.favs.pop();
+  saveFavs();renderFavs();
+  toast('Saved to your collection');
+}
+function renderFavs(){
+  const el=document.getElementById('favlist');
+  if(!el)return;
+  if(!state.favs.length){el.innerHTML='<div class="note">Nothing saved yet. Roll something and keep it.</div>';return;}
+  el.innerHTML=state.favs.map((f,i)=>`<div class="fav"><div class="ft"><div class="fn">${esc(f.name)}</div><div class="fm">${esc(f.kicker||'')} · ${new Date(f.ts).toLocaleDateString()}</div></div><button data-copyfav="${i}" title="Copy">\u2398</button><button data-delfav="${i}" title="Remove">\u00d7</button></div>`).join('');
+  el.querySelectorAll('[data-copyfav]').forEach(b=>b.addEventListener('click',()=>{
+    const f=state.favs[+b.dataset.copyfav];copyText(f.name+'\n'+f.sections.map(s=>s.items.map(i=>i.label+': '+i.value).join('\n')).join('\n\n'));toast('Copied');
+  }));
+  el.querySelectorAll('[data-delfav]').forEach(b=>b.addEventListener('click',()=>{
+    state.favs.splice(+b.dataset.delfav,1);saveFavs();renderFavs();
+  }));
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  document.getElementById('view').innerHTML=`
+   <section class="hero">
+     <h1>Roll something<br><em>worth playing.</em></h1>
+     <div class="rule"></div>
+     <p>A table of oracles and prep tools for MituPlay stories — open enough for any world you and the kids invent. Everything runs offline, in the browser, on any device.</p>
+     <div class="searchrow"><div class="searchbox"><span>\u2315</span><input id="q" type="search" placeholder="Search ${TOOLS.length} tools" aria-label="Search tools"></div></div>
+   </section>
+   <div id="groups"></div>
+   <section class="fav-wrap"><div class="fav-head"><h2>Your collection</h2><span class="note" id="favcount"></span></div><div id="favlist"></div></section>
+   <footer>MituPlay · Build your world. Tell your story. Keep the legend.<br>Made for the table — <b>no accounts, no ads, no internet required</b>.</footer>`;
+  renderGroups('');
+  renderFavs();
+  document.getElementById('favcount').textContent=state.favs.length?state.favs.length+' saved':'';
+  const q=document.getElementById('q');
+  q.addEventListener('input',()=>renderGroups(q.value.trim().toLowerCase()));
+  bindFavCount();
+}
+function bindFavCount(){
+  const c=document.getElementById('favcount');
+  if(c)c.textContent=state.favs.length?state.favs.length+' saved':'';
+}
+function renderGroups(filter){
+  const host=document.getElementById('groups');
+  let html='';
+  GROUPS.forEach(g=>{
+    const items=TOOLS.filter(t=>t.group===g.id&&(!filter||t.name.toLowerCase().includes(filter)||t.desc.toLowerCase().includes(filter)||g.name.toLowerCase().includes(filter)));
+    if(!items.length)return;
+    html+=`<section class="group"><div class="group-head"><h2>${g.name}</h2><span>${g.blurb}</span></div><div class="cards">`;
+    items.forEach(t=>{html+=`<button class="card" data-open="${t.id}">${t.isNew?'<span class="newbadge">NEW</span>':''}<span class="ico">${ico(t.icon)}</span><span class="nm">${t.name}</span><span class="ds">${t.desc}</span></button>`;});
+    html+='</div></section>';
+  });
+  if(!html)html='<div class="empty">Nothing matches that. Try “oracle”, “map”, or “town”.</div>';
+  host.innerHTML=html;
+  host.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openTool(b.dataset.open)));
+}
+
+/* ---------- tool view ---------- */
+function openTool(id){
+  const t=toolById(id);if(!t)return;
+  state.tool=id;state.current=null;state.postRender=null;
+  location.hash='#/'+id;
+  const el=document.getElementById('view');
+  el.innerHTML=`
+   <section class="toolhead">
+     <a class="backlink" href="#/" id="back">\u2190 All tools</a>
+     <h2>${ico(t.icon)} ${t.name}</h2>
+     <p>${t.desc}</p>
+     <div class="toolbar2 desk-actions">
+       ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'?'':`<button class="btn primary" id="rollbtn">Roll again</button>`}
+       <button class="btn" id="savebtn">Save</button>
+       <button class="btn" id="copybtn">Copy</button>
+       ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'?'':`<button class="btn" id="printbtn">Print</button>`}
+     </div>
+   </section>
+   <div id="result"></div>
+   <div id="toolbody" style="margin-top:18px"></div>
+   <div class="actionbar">
+     ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'?'':`<button class="btn primary" id="rollbtn2">Roll</button>`}
+     <button class="btn" id="savebtn2">Save</button><button class="btn" id="copybtn2">Copy</button>
+   </div>`;
+  const rec=()=>{if(t.kind==='roll'||t.kind==='map')rollTool(t);};
+  const bind=(id2,fn)=>{const b=document.getElementById(id2);if(b)b.addEventListener('click',fn);};
+  bind('rollbtn',rec);bind('rollbtn2',rec);
+  bind('savebtn',saveCurrent);bind('savebtn2',saveCurrent);
+  bind('copybtn',()=>{copyText(currentText());toast('Copied');});
+  bind('copybtn2',()=>{copyText(currentText());toast('Copied');});
+  bind('printbtn',()=>window.print());
+  bind('back',()=>{});
+  document.getElementById('back').addEventListener('click',e=>{e.preventDefault();goHome();});
+  window.scrollTo({top:0,behavior:'instant'});
+
+  if(t.kind==='oracle'){renderOracle();return;}
+  if(t.kind==='story'){renderStory();return;}
+  if(t.kind==='history'){renderHistory();return;}
+  if(t.kind==='timeline'){renderTimeline();return;}
+  rollTool(t);
+}
+function rollTool(t){
+  if(!state.locked){state.seed=newSeed();}
+  saveSeed();
+  seedRng();
+  beginTone();
+  const res=t.kind==='map'?t.fn():t.roll();
+  renderResult(res);
+  syncSeedUI();
+}
+function goHome(){
+  state.tool=null;state.current=null;
+  location.hash='#/';
+  renderHome();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ---------- misc ui ---------- */
+function copyText(txt){
+  if(!txt)return;
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).catch(()=>fallbackCopy(txt));}
+  else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();
+}
+let toastTimer;
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){el=document.createElement('div');el.id='toast';el.className='toast';document.body.appendChild(el);}
+  el.textContent=msg;el.classList.add('on');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),1800);
+}
+function saveSeed(){localStorage.setItem('mitu.seed',state.seed);}
+function syncSeedUI(){
+  const s=document.getElementById('seedval');if(s)s.textContent=state.seed;
+  const l=document.getElementById('lockbtn');
+  if(l){l.textContent=state.locked?'\u{1F512}':'\u{1F513}';l.classList.toggle('locked',state.locked);l.title=state.locked?'Seed locked — rolls repeat':'Seed unlocked — new seed each roll';}
+}
+
+/* ---------- top bar ---------- */
+function renderTop(){
+  const el=document.getElementById('topbar');
+  el.innerHTML=`
+   <div class="topbar-in">
+     <div class="brand" id="brandbtn" role="button" tabindex="0" aria-label="MituPlay home">
+       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8.5c2.6-2 5.4-2 8 0 2.6-2 5.4-2 8 0v8c-2.6-2-5.4-2-8 0-2.6-2-5.4-2-8 0v-8Z" stroke="#D4AF37" stroke-width="1.3" stroke-linejoin="round"/><path d="M11 8.5v8" stroke="#D4AF37" stroke-width="1.3"/><circle cx="17.4" cy="11.4" r="1" fill="#D4AF37"/><circle cx="17.4" cy="14" r="1" fill="#D4AF37"/></svg></span>
+       <span class="brand-txt"><span class="brand-name">Mitu<b>Play</b></span><span class="brand-sub">Oracle &amp; Prep</span></span>
+     </div>
+     <div class="toolbar">
+       <div class="seedchip" title="Seed — lock it to repeat a roll">
+         <span class="lbl">seed</span><code id="seedval">${state.seed}</code>
+         <button id="lockbtn" aria-label="Lock seed"></button>
+         <button id="reseedbtn" aria-label="New seed" title="New seed">\u21bb</button>
+       </div>
+       <div class="tonedial" id="tonedial" role="group" aria-label="Tone">
+         ${TONES.map(t=>`<button data-tone="${t.id}" class="${state.tone===t.id?'on':''}" title="${t.full}">${t.label}</button>`).join('')}
+       </div>
+       <select class="toneselect" id="toneselect" aria-label="Tone">
+         ${TONES.map(t=>`<option value="${t.id}" ${state.tone===t.id?'selected':''}>${t.label}</option>`).join('')}
+       </select>
+       <button class="iconbtn" id="themebtn" aria-label="Toggle theme">\u25d0</button>
+     </div>
+   </div>`;
+  document.getElementById('brandbtn').addEventListener('click',goHome);
+  document.getElementById('brandbtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome();}});
+  document.getElementById('lockbtn').addEventListener('click',()=>{state.locked=!state.locked;syncSeedUI();});
+  document.getElementById('reseedbtn').addEventListener('click',()=>{state.seed=newSeed();state.locked=false;saveSeed();syncSeedUI();toast('New seed: '+state.seed);if(state.tool)rollTool(toolById(state.tool));else if(!document.getElementById('groups'))goHome();else toast('Seed set');});
+  document.querySelectorAll('#tonedial button').forEach(b=>b.addEventListener('click',()=>applyTone(b.dataset.tone)));
+  const tsel=document.getElementById('toneselect');if(tsel)tsel.addEventListener('change',e=>applyTone(e.target.value));
+  document.getElementById('themebtn').addEventListener('click',toggleTheme);
+  syncSeedUI();
+}
+function toggleTheme(){
+  const d=document.documentElement.getAttribute('data-theme')==='dark';
+  if(d){document.documentElement.removeAttribute('data-theme');localStorage.setItem('mitu.theme','light');}
+  else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('mitu.theme','dark');}
+  if(state.tool){const t=toolById(state.tool);if(t&&(t.kind==='roll'||t.kind==='map')&&state.current)rollTool(t);}
+}
+
+/* ---------- boot ---------- */
+function boot(){
+  loadFavs();
+  const th=localStorage.getItem('mitu.theme');if(th==='dark')document.documentElement.setAttribute('data-theme','dark');
+  state.tone=localStorage.getItem('mitu.tone')||'mix';
+  state.seed=localStorage.getItem('mitu.seed')||newSeed();
+  state.locked=false;
+  renderTop();
+  const m=(location.hash||'').match(/^#\/(.+)$/);
+  if(m&&toolById(m[1]))openTool(m[1]);else renderHome();
+}
+window.addEventListener('hashchange',()=>{
+  const m=(location.hash||'').match(/^#\/(.+)$/);
+  if(m&&toolById(m[1])){if(state.tool!==m[1])openTool(m[1]);}
+  else if(!state.tool||!document.getElementById('groups'))goHome();
+  else goHome();
+});
+document.addEventListener('DOMContentLoaded',boot);
+/* ---------- story engine: acts & scenes ---------- */
+const STORY_KEY='mitu.story';
+function loadStory(){
+  try{const s=JSON.parse(localStorage.getItem(STORY_KEY)||'null');if(s&&s.act!=null)return s;}catch(e){}
+  return {act:0,scene:1,tension:2,threads:[],log:[]};
+}
+function saveStory(){try{localStorage.setItem(STORY_KEY,JSON.stringify(state.story));}catch(e){}}
+function renderStory(){
+  const el=document.getElementById('toolbody');
+  if(!state.story)state.story=loadStory();
+  const st=state.story, act=STORY_ACTS[st.act]||STORY_ACTS[0];
+  const beat=act.beats[Math.min(st.scene-1,act.beats.length-1)];
+  el.innerHTML=`
+   <div class="rcard">
+     <div class="sec">
+       <div class="sec-h">${esc(act.name)}</div>
+       <p class="note" style="margin:0 0 10px">${esc(act.purpose)}</p>
+       <div class="field"><div class="lab">This scene's beat</div><div class="val big">${esc(beat)}</div></div>
+       <div class="field"><div class="lab">Scene</div><div class="val">${st.scene} of ${act.beats.length}</div></div>
+       <div class="field"><div class="lab">Tension</div><div class="val">${'\u25cf'.repeat(st.tension)}${'\u25cb'.repeat(5-st.tension)}</div></div>
+       <div class="toolbar2" style="margin-top:14px">
+         <button class="btn primary" id="scenenext">Next scene</button>
+         <button class="btn" id="actnext">Advance act</button>
+         <button class="btn ghost" id="storyreset">Reset</button>
+       </div>
+     </div>
+   </div>
+   <div class="rcard" style="margin-top:14px">
+     <div class="sec">
+       <div class="sec-h">Roll the scene</div>
+       <p class="note" style="margin:0 0 10px">Where it happens, who is there, what is wanted, what complicates it, and the question that ends it.</p>
+       <div id="scenebody" class="prose"></div>
+       <div class="toolbar2" style="margin:10px 0 0"><button class="btn" id="sceneroll">Roll scene details</button><button class="btn ghost" id="threadadd">Add thread</button></div>
+     </div>
+   </div>
+   <div class="rcard" style="margin-top:14px">
+     <div class="sec"><div class="sec-h">Threads in play</div><div id="threadlist" class="prose"></div></div>
+   </div>`;
+  const renderThreads=()=>{
+    const t=document.getElementById('threadlist');
+    if(!st.threads.length){t.innerHTML='<div class="note">No threads yet. Add one when the story plants something.</div>';return;}
+    t.innerHTML=st.threads.map((x,i)=>`<div class="log-item"><span class="v">${i+1}</span><span class="q">${esc(x)}</span></div>`).join('');
+  };
+  document.getElementById('scenenext').addEventListener('click',()=>{
+    if(st.scene<act.beats.length){st.scene++;if(st.tension<5)st.tension++;}
+    else{st.act=Math.min(STORY_ACTS.length-1,st.act+1);st.scene=1;st.tension=Math.min(5,st.tension+1);}
+    saveStory();renderStory();
+  });
+  document.getElementById('actnext').addEventListener('click',()=>{
+    st.act=Math.min(STORY_ACTS.length-1,st.act+1);st.scene=1;saveStory();renderStory();
+  });
+  document.getElementById('storyreset').addEventListener('click',()=>{
+    state.story={act:0,scene:1,tension:2,threads:[],log:[]};saveStory();renderStory();
+  });
+  document.getElementById('threadadd').addEventListener('click',()=>{
+    const v=prompt('What thread is in play?');if(v&&v.trim()){st.threads.push(v.trim());saveStory();renderThreads();}
+  });
+  document.getElementById('sceneroll').addEventListener('click',()=>{
+    RNG=mulberry32(hashStr(state.seed+'|story|'+st.act+'|'+st.scene+'|'+Date.now()));
+    beginTone();
+    const rows=[
+      ['Where',pickTone(SCENE_ENTRY)],
+      ['Who is here',pickTone(DETAIL_SUBJECT)],
+      ['What they want',pickTone(NPC_TOPIC)],
+      ['What complicates it',pickTone(SCENE_TENSION)],
+      ['End the scene by answering',pickTone(SCENE_EXIT)]
+    ];
+    document.getElementById('scenebody').innerHTML=rows.map(r=>`<div class="field"><div class="lab">${r[0]}</div><div class="val">${esc(cap(r[1]))}</div></div>`).join('');
+  });
+  renderThreads();
+}
+
+</script>
+</body>
+</html>
