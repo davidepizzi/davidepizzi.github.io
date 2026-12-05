@@ -69,6 +69,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .seedchip button{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px}
 .seedchip button:hover{background:var(--gold-soft)}
 .seedchip .locked{color:var(--gold);background:var(--gold-soft)}
+.genreselect{height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:11px;font-family:inherit;font-weight:700;font-size:.76rem;padding:0 8px;max-width:132px}
+@media (max-width:719px){.genreselect{max-width:112px;font-size:.72rem;padding:0 6px}}
 .toneselect{display:none;height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:11px;font-family:inherit;font-weight:700;font-size:.76rem;padding:0 6px;max-width:112px}
 
@@ -234,6 +237,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .seedchip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:96px}
   .tonedial{display:none}
   .toneselect{display:block}
+  .topbar{position:static}
+  .toolbar{flex-wrap:wrap;justify-content:flex-end;gap:6px}
+  .genreselect{order:1;max-width:104px;font-size:.7rem}
+  .toneselect{order:2;max-width:92px;font-size:.7rem}
+  #themebtn{order:3}
+  .seedchip{order:4;flex:1 1 100%;justify-content:flex-end}
+  .seedchip code{max-width:none}
 }
 
 /* fold sections + map room selection */
@@ -1282,12 +1292,282 @@ const STORY_ACTS = [
   ]}
 ];
 
+/* ===== MituPlay genre packs =====
+   Each pack: n1 first names, n2 surnames, place, faction, hook, item, beast, texture
+   Selection is genre-first, core tables as fallback. */
+
+const GENRES=[
+ {id:'any',label:'Any world',note:'Open and setting-neutral'},
+ {id:'superhero',label:'Superhero',note:'Capes, powers, city rooftops'},
+ {id:'highfantasy',label:'High fantasy',note:'Kingdoms, quests, old magic'},
+ {id:'lowfantasy',label:'Low fantasy',note:'Gritty roads, small spells'},
+ {id:'scifi',label:'Science fiction',note:'Starships and strange worlds'},
+ {id:'cyberpunk',label:'Cyberpunk',note:'Neon, chrome, corporate towers'},
+ {id:'pulp',label:'Pulp',note:'1930s globetrotting adventure'},
+ {id:'ninja',label:'Ninja',note:'Shinobi clans and moonlit roofs'},
+ {id:'samurai',label:'Samurai',note:'Honour, steel, the old road'},
+ {id:'chinese',label:'Chinese folklore',note:'Jianghu, immortals, fox spirits'},
+ {id:'wuxia',label:'Wuxia',note:'Sects, chi, flying swords'},
+ {id:'norse',label:'Norse myth',note:'Sagas, jarls, runes and ice'},
+ {id:'greek',label:'Greek myth',note:'Poleis, oracles, quarrelling gods'},
+ {id:'egyptian',label:'Egyptian myth',note:'Pharaohs, temples, the river'},
+ {id:'arabian',label:'Arabian folklore',note:'Bazaars, djinn, caravans'},
+ {id:'celtic',label:'Celtic folklore',note:'Druids, mists, standing stones'},
+ {id:'slavic',label:'Slavic folklore',note:'Deep forest, hut on legs'},
+ {id:'hindu',label:'Indian myth',note:'Epics, avatars, sacred rivers'},
+ {id:'meso',label:'Mesoamerican',note:'Jungle temples, sun and maize'},
+ {id:'african',label:'African folktales',note:'Savanna, griots, tricksters'},
+ {id:'pacific',label:'Pacific islands',note:'Wayfinding, ocean, ancestors'},
+ {id:'arctic',label:'Arctic',note:'Ice, spirits, long dark'},
+ {id:'western',label:'Western',note:'Frontier towns and outlaws'},
+ {id:'steampunk',label:'Steampunk',note:'Airships, brass, coal smoke'},
+ {id:'gothic',label:'Gothic',note:'Haunted manors and mist'},
+ {id:'pirate',label:'Pirates',note:'Ships, islands, buried things'},
+ {id:'fairytale',label:'Fairy tale',note:'Enchanted woods and promises'},
+ {id:'urbanfantasy',label:'Urban fantasy',note:'Magic hiding in a modern city'},
+ {id:'postapoc',label:'Post-apocalypse',note:'Ruins, scavengers, new rules'},
+ {id:'mecha',label:'Mecha',note:'Pilots and giant machines'},
+ {id:'noir',label:'Noir',note:'Rain, secrets, 1940s streets'},
+ {id:'prehistoric',label:'Prehistoric',note:'Tribes, beasts, first fires'},
+ {id:'dream',label:'Dream world',note:'Surreal, shifting, symbolic'}
+];
+
+const GP={
+superhero:{n1:["Alex","Mara","Dev","Nia","Kofi","Ines","Ravi","Juno"],n2:["Vale","Ortiz","Kane","Adeyemi","Mercer","Sato","Quinn","Reyes"],
+ place:["The Old Rooftop","Kestrel Tower","The Undercity","Halcyon Plaza","Dock Nine","The Signal Gardens"],
+ faction:["The Sentinel Project","Nightwatch","The Board","The Outsiders","Civic Shield","The Quiet Line"],
+ hook:["A villain steals the city's power for one hour.","A rookie hero asks for a mentor.","A rescue goes wrong on live television.","Someone is selling powers in a back alley.","The city's oldest hero is retiring, badly."],
+ item:["A grappling line that remembers every building it has touched.","A mask that shows who a person was ten years ago.","A comms badge that only works when you are afraid.","A shield with one dent it cannot repair."],
+ beast:["A rooftop gargoyle that follows patrols.","A weather spirit born from a heatwave.","A giant pigeon with a grudge."],
+ texture:["Sirens are the background music.","Every street has a story about the night 'it' happened."]},
+highfantasy:{n1:["Aelric","Bryn","Cael","Dara","Eirin","Faelan","Gwen","Halvard"],n2:["Ashwood","Blackmere","Dawnreach","Stonevale","Winterbourne","Elmshadow"],
+ place:["The Sunken Library","Highreach Keep","The Whispering Pass","Old Oak Crossing","The Glass Waste"],
+ faction:["The Silver Covenant","The Grey Wardens","The Hollow Court","The Free Companies","The Order of the Lantern"],
+ hook:["A treaty expires in three days.","The king's heir has vanished into a forest that is not on any map.","An old enemy offers a genuine peace.","A relic that ends wars has gone missing."],
+ item:["A blade that shines only near betrayal.","A ring that grows heavier with every lie told nearby.","A lantern holding one hour of daylight."],
+ beast:["A stag with a crown of growing antlers.","A river serpent that trades riddles for passage."],
+ texture:["Every inn has a wall of debts and promises.","Weather here is personal."]},
+lowfantasy:{n1:["Bex","Corin","Dell","Esme","Fitch","Gale","Hob","Ivy"],n2:["Carter","Voss","Marsh","Kell","Pike","Dunn"],
+ place:["The Drowned Mill","Salt Marsh Road","The Broken Bridge","Gallow's Rest","The Hollow Market"],
+ faction:["The Ferrymen","The Tallow Guild","The Mill Company","The Free Hands"],
+ hook:["A debt collector is asking after someone who died.","A witch wants a favor and will not say why.","A village pays for protection it no longer gets.","The road floods with something other than water."],
+ item:["A coin that buys exactly one favor.","A knife that never needs sharpening and never stays in its sheath.","A ledger of names, one crossed out each winter."],
+ beast:["A marsh hound that only follows those who are lost.","A crow that repeats the last promise you broke."],
+ texture:["Magic is small, personal, and expensive.","People count the days by the mill wheel."]},
+scifi:{n1:["Ada","Bix","Cyrus","Dem","Eon","Fara","Jax","Kesh"],n2:["Nova","Idris","Park","Vey","Okafor","Lin"],
+ place:["Station Meridian","The Ring Colony","Dust Harbor","The Long Dark","Deck Twelve"],
+ faction:["The Charter Union","Orbital Command","The Drift Council","Freehold Salvage"],
+ hook:["A colony stops answering but keeps broadcasting.","A derelict ship arrives with everyone aboard still alive.","A jump route opens that should not exist.","The station's water recycler starts saying names."],
+ item:["A translator that refuses to translate one language.","A key card for a room that no longer exists.","A distress beacon that has been counting for centuries."],
+ beast:["A cargo organism that learns the shape of its handler.","A maintenance drone with a habit of collecting keepsakes."],
+ texture:["Every corridor hums.","Gravity is a subscription service."]},
+cyberpunk:{n1:["Rin","Kaz","Mira","Dex","Yuu","Nika","Sol","Vex"],n2:["Kuro","Zhāng","DelaCruz","Onyx","Takeda","Reyes"],
+ place:["Neon Row","The Stack","Kowloon Vertical","The Wet Market","Server Chapel"],
+ faction:["Kite Collective","Halcyon Corp","The Street Docs","Ghostline","Nine Fingers"],
+ hook:["Someone's memories are being sold on the black market.","A corpo heir wants to disappear.","A district loses its water ration overnight.","A dead hacker keeps posting."],
+ item:["A deck that only works in the rain.","A fake ID so good it has its own debts.","A jaw implant that tells you when someone is lying."],
+ beast:["A street dog with a printer for a heart.","A swarm of ad-drones that follows one person."],
+ texture:["Everything is rented, including your reflection.","The skyline is brighter than the sky."]},
+pulp:{n1:["Jack","Lena","Rex","Mae","Cutter","Vivian","Doc","Sam"],n2:["Halloran","Vance","Morrow","Kane","Bellamy","Drake"],
+ place:["The Amber Hotel","Temple of the Third Step","Marlowe Airfield","The Sunken Casino","Port Zephyr"],
+ faction:["The Explorers' League","Blackwood Imports","The River Gang","Bureau of Antiquities"],
+ hook:["A map is sewn inside a coat.","A rival expedition vanished with the only guide.","A priceless idol is actually a key.","An old flame wires for help from a city that is not on the schedule."],
+ item:["A compass that points at what you want, not north.","A camera that photographs what was there yesterday.","A passport with three too many stamps."],
+ beast:["A temple guardian that only moves in torchlight.","A river crocodile with a taste for brass."],
+ texture:["Every plan needs a hat and a train.","Someone is always listening through the wall."]},
+ninja:{n1:["Ren","Yuki","Hanzo","Ame","Kaze","Shin","Tobi","Nao"],n2:["Fuma","Iga","Koga","Mochizuki","Saru","Kurogane"],
+ place:["The Moonlit Roof","Iga Valley","The Drowned Shrine","Bamboo Gate","The Silent Market"],
+ faction:["Iga Remnant","Koga Hand","The Paper Veil","Night Chrysanthemum","The Shogun's Ear"],
+ hook:["A scroll must be delivered before dawn.","A clan member has been replaced by a perfect double.","A lord hires protection from a threat he will not name.","A rival school accepts a contract on the party."],
+ item:["A smoke pellet that makes the shape of a door.","A kunai that returns to the hand that threw it.","A mask with no eyeholes that still lets you see."],
+ beast:["A white fox that leads patrols astray.","A crow trained to carry secrets and drop them."],
+ texture:["The roof tiles are louder than they look.","Every shadow is polite until it is not."]},
+samurai:{n1:["Taro","Hana","Kenji","Aiko","Ryo","Michi","Goro","Sae"],n2:["Asano","Ito","Mori","Sakamoto","Toda","Ueda"],
+ place:["The Pine Road","Edo North Gate","The Drowned Temple","Asano Estate","The Long Bridge"],
+ faction:["The Asano Retainers","Shogun's Magistrates","The Ronin Circle","Temple Guard"],
+ hook:["A lord demands a duel he cannot win.","A ronin seeks a place to serve.","A village hides a fugitive samurai.","A sword is returned to the wrong family."],
+ item:["A blade that has never been drawn.","A tea bowl worth more than a province.","A travel permit with one name too many."],
+ beast:["A guardian dog of the shrine road.","A crane that bows before it strikes."],
+ texture:["Every conversation is a negotiation of rank.","The rain is always the wrong kind."]},
+chinese:{n1:["Li","Mei","Chen","Xiao","Yun","Wei","Lan","Feng"],n2:["Zhao","Sun","Lu","Qian","Bai","Tang"],
+ place:["Jade Gate Pass","The Lantern Market","Nine Bends River","Cloud Peak","The Paper City"],
+ faction:["The Celestial Bureau","Jade Court","The Red Lantern Society","Wandering Immortals"],
+ hook:["A fox spirit wants a name.","A magistrate is judging the dead.","A river dragon demands an annual gift.","An immortal has lost their memory in a teahouse."],
+ item:["A brush that writes what is true, not what you meant.","A peach that heals one wound and one memory.","A jade token that opens doors in dreams."],
+ beast:["A nine-tailed fox with a debt to collect.","A crane that carries letters between worlds."],
+ texture:["Ancestors are consulted before breakfast.","Everything has a proper order, including trouble."]},
+wuxia:{n1:["Lin","Yan","Su","Qing","Mo","Bai","Xue","Chu"],n2:["Shen","Gu","Xiao","Yue","Fang","Duan"],
+ place:["Mount Hua Summit","The Drunken Inn","Bamboo Sea","Sword Grave Valley","The Broken Pavilion"],
+ faction:["The Azure Sect","Wudang Hand","The Beggar Union","Five Venoms","Lotus Society"],
+ hook:["A manual of forbidden techniques surfaces.","A sect elder is poisoned at a tournament.","A wandering swordsman asks for shelter and brings trouble.","A duel is called that no one can refuse."],
+ item:["A sword that hums before a fight.","A pill that heals the body and forgets the mind.","A wine gourd that never empties, never satisfies."],
+ beast:["A white ape that guards a cliff path.","A swarm of bees trained to find liars."],
+ texture:["Tea is a weapon.","Every mountain has a master on it somewhere."]},
+norse:{n1:["Bjorn","Astrid","Halvar","Sigrid","Eirik","Freya","Ulf","Runa"],n2:["Haraldsen","Eriksdottir","Stormsson","Ravenscar","Ironhand","Frostvik"],
+ place:["Raven's Fjord","The Long Hall","Yggra's Root","The Ice Road","Wolfstone"],
+ faction:["The Raven Jarl","The Thing Assembly","Sea Wolves","The Valkyrie Watch"],
+ hook:["A jarl dies without naming an heir.","A ship returns with a crew that will not speak.","A rune stone predicts the party's death.","The harvest fails and the gods are blamed."],
+ item:["A shield that remembers every blow.","A mead horn that empties only when the tale ends.","A rune-stone that names one true thing."],
+ beast:["A wolf the size of a horse, patient as winter.","A raven that speaks in riddles and lies."],
+ texture:["Every meal begins with a story.","The sea is a neighbor, not a scenery."]},
+greek:{n1:["Alexios","Dora","Kleon","Helena","Nikos","Thalia","Petros","Iris"],n2:["of Athens","of Thebes","Kallistos","Dorian","Melas","Philo"],
+ place:["The Oracle's Steps","Delphi Road","The Agora","Sunken Temple","Mount Kithairon"],
+ faction:["The Delphic Council","The Bronze Hoplites","House of Atreus","The Wine Merchants"],
+ hook:["An oracle speaks a prophecy nobody wants.","A god's favor is offered at a price.","A hero returns from a war that ended badly.","A temple's treasure is a person."],
+ item:["A coin that pays any ferryman.","A laurel that shows the truth of a promise.","A shield with a face that blinks."],
+ beast:["A bronze bull that breathes warm air.","A nymph-bound spring that answers questions."],
+ texture:["Hospitality is law.","The gods are close enough to argue with."]},
+egyptian:{n1:["Amun","Nefer","Sobek","Hatshe","Khen","Merit","Rames","Tia"],n2:["of Thebes","of Memphis","Sahure","Nakht","Bastet-her"],
+ place:["The River Temple","Valley of Doors","The Granary District","Sun Barque Dock","The Silent Colossus"],
+ faction:["The Temple of Ma'at","Pharaoh's Viziers","The Embalmers' Guild","Nile Boatmen"],
+ hook:["A tomb seal is broken from the inside.","The river drops lower than any record.","A priest buys back a stolen name.","A mummy asks for its heart back."],
+ item:["A scarab that remembers the dead.","A mirror that shows the soul, not the face.","A papyrus that rewrites one sentence of history."],
+ beast:["A crocodile that guards a ford and takes tolls.","A cat that walks through walls of sand."],
+ texture:["The river decides everything.","Names are property here."]},
+arabian:{n1:["Yusuf","Layla","Hakim","Zahra","Nadir","Amina","Farid","Sana"],n2:["al-Rashid","al-Najjar","ibn Salim","al-Hakim","of Basra","al-Tajir"],
+ place:["The Brass Bazaar","Wadi of Columns","The Caravanserai","Sultan's Garden","The Salt Road"],
+ faction:["The Merchant Circle","Palace Guard","The Desert Guides","The Storytellers' Guild"],
+ hook:["A djinn offers three wishes and one warning.","A caravan vanishes between two wells.","A story told in the market starts coming true.","A sultan's daughter needs a way out."],
+ item:["A lamp that answers questions but not requests.","A carpet that refuses to fly over water.","A ring that makes its wearer forgettable."],
+ beast:["A desert horse that never tires, never stops.","A serpent of smoke that bargains in secrets."],
+ texture:["Every deal has a story attached.","The desert is polite until it isn't."]},
+celtic:{n1:["Aidan","Brighid","Cormac","Deirdre","Ewan","Niamh","Oisin","Tara"],n2:["mac Airt","O'Rourke","Doyle","Fionn","Brennan","Kavanagh"],
+ place:["The Standing Stones","Mist Hollow","The Green Mound","Ballynore Ford","The Wishing Tree"],
+ faction:["The Druid Circle","The Fianna","The Smiths' Guild","The Old Families"],
+ hook:["A barrow opens on its own.","A geas is laid on the party and no one will say why.","The salmon of knowledge is missing.","A neighbor's cow has been taken by the fair folk."],
+ item:["A harp that makes people honest.","A cloak that hides you from memory, not sight.","A stone that shows the way home."],
+ beast:["A white stag that leads and tests.","A seal that is more than a seal."],
+ texture:["The weather turns on a word.","Borrowing is sacred; returning is sacred too."]},
+slavic:{n1:["Ivan","Anya","Boris","Dasha","Mikhail","Nadia","Pyotr","Vera"],n2:["Volkov","Morozov","Sokolov","Petrov","Kuznetsov"],
+ place:["The Hut on Legs","Dead Oak Forest","The Frozen Ford","Three Roads Cross","The White Bathhouse"],
+ faction:["The Forest Wardens","Village Elders","The Bogatyrs","Old Rus Company"],
+ hook:["A child is taken by something that lives in the stove.","A stranger asks for water and must not be refused.","The forest has moved closer this year.","A promise made to a spirit comes due."],
+ item:["A comb that becomes a forest when thrown.","A towel that becomes a river.","A doll that speaks only when nobody watches"],
+ beast:["A bear that walks on the roof.","A hedgehog that knows the way to the other world."],
+ texture:["Never say the name of the thing in the wood.","Hospitality is the only law that matters."]},
+hindu:{n1:["Arjun","Meera","Rohan","Divya","Kiran","Lakshmi","Vikram","Asha"],n2:["Sharma","Rao","Iyer","Singh","Patel","Nair"],
+ place:["The River Ghats","Temple of the Nine Steps","The Mango Grove","Market of Colors","The Hermit's Cave"],
+ faction:["The Temple Council","Royal Guard","The Caravan Guild","The Wandering Sadhus"],
+ hook:["A river goddess asks for a festival to be rebuilt.","A weapon of the old war is found by a child.","A blessing is given with a hidden condition.","A hero's statue begins to change."],
+ item:["A conch that makes one lie impossible.","A lamp that burns with someone else's courage.","A rice bowl that is never empty but never enough."],
+ beast:["A white elephant that remembers the way to a hidden city.","A monkey that steals what is needed, not what is wanted."],
+ texture:["The story repeats until it is learned.","Every guest is a god in disguise."]},
+meso:{n1:["Itzel","Xochitl","Cuauhtli","Yolotl","Tezca","Nelli","Ahuil","Maya"],n2:["of the Jaguar House","Tecuani","Citlali","Ollin"],
+ place:["The Stepped Pyramid","Jungle Cenote","The Obsidian Market","Temple of the Sun","The Ball Court"],
+ faction:["Eagle Warriors","Jaguar Cult","The Merchant Council","Keepers of the Calendar"],
+ hook:["The calendar names the party.","A cenote gives back something it was given.","A warrior seeks a death that means something.","The maize crop grows wrong."],
+ item:["An obsidian mirror that shows the future at the wrong scale.","A mask that lends the strength of its wearer's role.","A ball-game ring with one more win in it."],
+ beast:["A jaguar that tracks by scent of guilt.","A feathered serpent too young to be wise."],
+ texture:["Time is a wheel with teeth.","Blood is a promise, but so is bread."]},
+african:{n1:["Amara","Kofi","Zuri","Mosi","Nia","Baraka","Sekou","Thandi"],n2:["Mensah","Okafor","Ndlovu","Adeyemi","Kamau"],
+ place:["The Baobab Circle","Salt Market","The Great Waterhole","Drum Hill","The Long Trail"],
+ faction:["The Griots' Circle","Village Council","The Caravan Masters","Keepers of Stories"],
+ hook:["A trickster has stolen the village's rain.","A griot's story ends before it's finished.","A hunter returns with a strange animal and stranger news.","The ancestors are unhappy and no one knows why."],
+ item:["A drum that carries a message further than it should.","A calabash that holds one fair trade.","A mask that speaks with the voice of the wearer's elder."],
+ beast:["A tortoise that settles arguments.","A bird that carries warnings in its feathers."],
+ texture:["Every meeting begins with a story.","The land remembers who walked on it."]},
+pacific:{n1:["Tane","Moana","Rua","Aroha","Kai","Leilani","Mana","Hina"],n2:["of the Dawn Canoe","Te Rangi","Kalani","Tupou","Vaka"],
+ place:["The Star Path","Canoe Harbor","The Reef Garden","Volcano Landing","The Ancestor Stones"],
+ faction:["The Wayfinders","Island Council","The Reef Keepers","The Deep Voyagers"],
+ hook:["The stars have shifted and the old routes lie.","A voyage must be made before the season turns.","A guardian spirit asks for something returned.","An island appears that was not there."],
+ item:["A shell that holds one calm sea.","A paddle that finds the way home once.","A chart woven from memory, not cloth."],
+ beast:["A turtle that carries a reef on its back.","A shark that guides instead of hunts."],
+ texture:["The ocean is a road and a relative.","Every family keeps a star name."]},
+arctic:{n1:["Aput","Nuka","Siku","Yuka","Pania","Quilli","Aki","Tika"],n2:["of the Long Ice","Nanuk","Kalla","Sivun"],
+ place:["The Long Night Camp","Ice Fingers","Seal Rock","The White Silence","Ancestor Ridge"],
+ faction:["The Hunters' Circle","Ice Keepers","The Storytellers","The Far Trappers"],
+ hook:["The sun should have returned and has not.","A hunter follows tracks that lead in a circle.","A spirit asks for a name.","A cache is empty but the snow is undisturbed."],
+ item:["A lamp that burns without fuel for one night.","A knife that cuts only what should be cut.","A drum that calls the missing home."],
+ beast:["A great white bear that bargains.","A fox that leads hunters to what they need, not what they want."],
+ texture:["Silence is a shared thing.","Light is a season, not a daily fact."]},
+western:{n1:["Hank","Rosa","Cal","Dolores","Elias","June","Wade","Inez"],n2:["Caldwell","Mercer","Dawson","Reyes","Kincaid","Barlow"],
+ place:["Dry Creek","The Long Rail","Red Mesa","Saloon Row","The Wire Fence"],
+ faction:["The Cattle Barons","Town Council","The Rail Company","The Marshal's Office"],
+ hook:["A land deed is signed by a dead man.","The rail line is coming through someone's ranch.","A stranger wears a star that isn't his.","Water rights are being bought up quietly."],
+ item:["A pocket watch that runs backward near a lie.","A deed with one name scratched out.","A rifle that has never missed and never been fired."],
+ beast:["A horse that only comes when called by name.","A coyote that follows the wrong wagon."],
+ texture:["Everyone has a past they came here to outrun.","The wind carries the conversation."]},
+steampunk:{n1:["Edwin","Clara","Bartholomew","Ada","Phineas","Minerva","Gustav","Iris"],n2:["Ashford","Coggleworth","Vane","Brunel","Harrowgate"],
+ place:["The Airship Yard","Clocktower Row","Brass Market","The Steam Tunnels","Harrowgate Station"],
+ faction:["The Clockmakers' Guild","Royal Aeronauts","The Coal Barons","The Penny Dreadful Press"],
+ hook:["An airship arrives with no crew and a full hold.","A machine is built to a design nobody admits to owning.","A clock in the square has started counting down.","A factory worker invents something dangerous."],
+ item:["A key that fits every lock once.","A monocle that sees the mechanism inside a thing.","A pocketwatch that borrows an hour from tomorrow."],
+ beast:["A clockwork hound that never sleeps.","A pigeon with a message tube full of secrets."],
+ texture:["Everything is louder and smokier than it should be.","Progress is a promise someone is cashing in."]},
+gothic:{n1:["Edgar","Vivienne","Silas","Mina","Ambrose","Lenore","Rufus","Cora"],n2:["Ashgrove","Blackwood","Harrow","Vane","Morveau"],
+ place:["Blackwood Manor","The Mist Fen","Old Chapel","The East Wing","The Drowned Garden"],
+ faction:["The Family","The Servants","The Village Council","The Society for the Unseen"],
+ hook:["A portrait changes when no one is watching.","A will is read that no one wrote.","A guest arrives who was invited by someone dead.","The bells ring at the wrong hour."],
+ item:["A key to a room that isn't there.","A candle that burns cold and shows the unseen.","A locket with a portrait that ages."],
+ beast:["A hound that only barks at the guilty.","A raven that speaks with a family voice."],
+ texture:["The house listens.","Manners hold the door shut more than locks do."]},
+pirate:{n1:["Morgan","Isabel","Cutlass","Rafe","Bonny","Ezra","Marisol","Tobias"],n2:["Blackwater","Vane","Rackham","Sparrow","Bonnet","Reid"],
+ place:["Skull Harbor","The Broken Reef","Isla Perdida","The Grog House","Cutter's Cove"],
+ faction:["The Free Fleet","Merchant Company","The Crown Navy","The Drowned Court"],
+ hook:["A map is tattooed on a dead man.","A ship flies a flag no one recognizes.","The crew votes on something dangerous.","A prisoner knows where the treasure isn't."],
+ item:["A compass that points to what was buried, not where.","A bottle of wind that must be opened at the right moment.","A coin that buys passage from anyone."],
+ beast:["A parrot that repeats the last secret it heard.","A kraken too curious to be safe."],
+ texture:["Every rule is decided by vote, including the cruel ones.","The sea keeps score."]},
+fairytale:{n1:["Elsie","Fen","Greta","Hollis","Ivy","Jory","Lark","Mira"],n2:["of the Wood","Thistle","Ash","Pell","Wren"],
+ place:["The Gingerbread Gate","Thornwood","The Miller's Pond","Glass Hill","The Seventh Door"],
+ faction:["The Woodcutters","The Fairy Court","The Village Council","The Godmothers"],
+ hook:["A promise must be kept exactly, not kindly.","A child is owed to someone.","A riddle is asked at a bridge.","A gift is given that cannot be refused."],
+ item:["A cloak that shows the way but not the cost.","A spindle that never runs out of thread.","A cup that fills with what the drinker needs."],
+ beast:["A wolf who keeps his word.","A bird that trades a secret for a crumb."],
+ texture:["Rules are literal here.","Kindness is currency, and so is a debt."]},
+urbanfantasy:{n1:["Jules","Mira","Owen","Priya","Sam","Tess","Kai","Nora"],n2:["Blackwell","Chen","Okafor","Vargas","Hale"],
+ place:["The Late Cafe","Subway Line Nine","The Rooftop Garden","Old Records Office","The Night Market"],
+ faction:["The Wardens","City Hall","The Old Families","The Night Shift"],
+ hook:["A door in the subway opens to somewhere else.","A client's reflection has stopped copying them.","The city's luck is being stolen, block by block.","A familiar face has been replaced."],
+ item:["A transit card that works on any line, including the wrong ones.","A phone that calls yesterday.","A key to the building that isn't on the map."],
+ beast:["A pigeon that carries messages between courts.","A cat that is also a landlord."],
+ texture:["Magic hides in paperwork and rent.","Nobody talks about it on the morning commute."]},
+postapoc:{n1:["Ash","Rook","Dune","Pike","Nova","Sable","Wren","Kade"],n2:["of the Road","Morrow","Vane","Cinder","Holt"],
+ place:["The Glass Ruins","Water Market","The Long Bridge","Old Substation","Camp Firelight"],
+ faction:["The Convoy","Water Wardens","The Scavenger Guild","Old Guard"],
+ hook:["A working vehicle is found with fuel and no owner.","A settlement's water is being diverted upstream.","A radio broadcasts a voice from before.","Someone is selling maps to a place that no longer exists."],
+ item:["A Geiger counter that clicks at lies.","A solar lantern that holds a whole day.","A tin of seeds that still grow."],
+ beast:["A pack dog that remembers being someone's pet.","A crow that nests in a satellite dish."],
+ texture:["Everything is repaired at least twice.","Strangers are a risk and a resource."]},
+mecha:{n1:["Rin","Cole","Yuna","Bastian","Mika","Dax","Suri","Hal"],n2:["Voss","Kanda","Reyes","Okafor","Steel"],
+ place:["Hangar Nine","The Scar","Orbital Lift","Cadet Row","The Wreck Field"],
+ faction:["The Pilot Corps","Command","The Scrap Union","The Drift"],
+ hook:["A machine chooses a pilot nobody expected.","A rival unit goes silent mid-battle.","A wreckage contains a cockpit that is still warm.","Command orders a retreat that makes no sense."],
+ item:["A helmet that remembers every pilot who wore it.","A core fragment that hums when danger is near.","A manual with one page torn out."],
+ beast:["A feral maintenance unit that follows one pilot.","A swarm that repairs what it should not."],
+ texture:["The machines are louder than the people.","Every pilot has a call sign and a reason."]},
+noir:{n1:["Sam","Vera","Miles","Lila","Frank","Ruth","Eddie","Clara"],n2:["Spade","Vance","Marlow","Kane","Doyle","Reeves"],
+ place:["The Rain Bar","Pier Nine","The Drake Hotel","Back Office","The All-Night Diner"],
+ faction:["The Precinct","The Syndicate","The Press","City Hall"],
+ hook:["A client lies about why they need help.","A witness changes their story twice.","A body turns up with someone else's ID.","A case is closed too fast."],
+ item:["A lighter that belonged to someone who vanished.","A ledger with two sets of numbers.","A photo with one face scratched out."],
+ beast:["A stray dog that knows the alleys better than the cops.","A pigeon that carries messages for the wrong people."],
+ texture:["It is always raining somewhere in this story.","Everyone is tired and nobody says so."]},
+prehistoric:{n1:["Kaa","Runa","Tuk","Nima","Brak","Sela","Ogg","Yara"],n2:["of the Fire","Longstride","Stonehand","of the Cave"],
+ place:["The Great Fire","Mammoth Crossing","The Bone Pit","River Cave","The Long Grass"],
+ faction:["The Fire Keepers","The Hunters","The Cave Elders","The Far Walkers"],
+ hook:["The fire goes out and no one can relight it.","A herd is moving in a direction it never has.","A stranger arrives with a tool no one has seen.","Something is taking the young ones at night."],
+ item:["A stone that sparks every time.","A tooth that is also a knife.","A drum made from a hide that remembers."],
+ beast:["A great cat that watches but does not hunt.","A mammoth that follows a child."],
+ texture:["Fire is wealth.","Every animal is a person you might owe."]},
+dream:{n1:["Wisp","Lumen","Sable","Morrow","Echo","Tess","Nim","Hollow"],n2:["of the Threshold","Fable","Reverie","Gloam"],
+ place:["The Stair That Isn't","Market of Forgotten Things","The Tide of Doors","Yesterday's Room","The Quiet Bell"],
+ faction:["The Dreamers","The Wardens of Sleep","The Lost","The Makers"],
+ hook:["A door leads to a memory that isn't yours.","Someone has stolen the color blue.","A dream repeats and changes one detail each time.","A stranger knows your name and won't say theirs."],
+ item:["A key made of a promise.","A lantern that lights only what is true.","A map that redraws itself as you walk."],
+ beast:["A fox made of pages.","A whale that swims through doorways."],
+ texture:["Cause and effect are suggestions.","Names have weight here."]}
+};
+
+/* Tone-flavoured genre additions are not needed: genre picks are neutral,
+   and core tone tables still colour NPC personality, mood, etc. */
+
 /* ============ MituPlay Oracle & Prep — engine ============ */
 const TONES=[{id:'mix',label:'Mix',full:'Whimsical + Heroic'},{id:'whimsical',label:'Whimsical',full:'Fairytale & wonder'},{id:'heroic',label:'Heroic',full:'Epic & brave'},{id:'cozy',label:'Cozy',full:'Gentle & warm'},{id:'silly',label:'Silly',full:'Goofy & surprising'}];
 const ODDS=[{k:'Certain',c:95},{k:'Almost certain',c:85},{k:'Likely',c:70},{k:'50 / 50',c:50},{k:'Unlikely',c:30},{k:'Rare',c:15},{k:'Impossible',c:5}];
 const TONE_KEY={whimsical:'w',heroic:'h',cozy:'c',silly:'s'};
 
-const state={seed:'',locked:false,tone:'mix',tool:null,current:null,lastSVG:'',favs:[],oracleLog:[],odds:2,hist:null,timeline:null,postRender:null,track:{name:'',filled:0},story:null};
+const state={seed:'',locked:false,tone:'mix',tool:null,current:null,lastSVG:'',favs:[],oracleLog:[],odds:2,hist:null,timeline:null,postRender:null,track:{name:'',filled:0},story:null,genre:'any'};
 
 /* ---------- seeded RNG ---------- */
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -1309,6 +1589,13 @@ function beginTone(){
   state.rollTone = state.tone==='mix' ? (rnd()<0.5?'whimsical':'heroic') : state.tone;
 }
 function pickTone(tbl){return pick(toneArr(tbl));}
+function genrePack(){return (state.genre&&state.genre!=='any')?GP[state.genre]:null;}
+function gpick(kind,fallbackTbl){
+  const p=genrePack();
+  if(p&&p[kind]&&p[kind].length)return pick(p[kind]);
+  return fallbackTbl?pickTone(fallbackTbl):'';
+}
+function gname(){return gpick('n1',FIRST)+' '+gpick('n2',LAST);}
 function pickN(tbl,n){const pool=(Array.isArray(tbl)?tbl.slice():toneArr(tbl).slice());const out=[];while(out.length<n&&pool.length){out.push(pool.splice(rint(pool.length),1)[0]);}return out;}
 function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=rint(i+1);[x[i],x[j]]=[x[j],x[i]];}return x;}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
@@ -1343,17 +1630,17 @@ tool({id:'cards',group:'oracle',icon:'\u2b21',name:'Story Cards',desc:'Draw thre
    ========================================================= */
 tool({id:'names',group:'people',icon:'\u270e',name:'Names',desc:'Given name, family name, the full version, and a title to hang on the end.',kind:'roll',
  roll:()=>{
-  const giveA=pickTone(FIRST),giveB=pickTone(FIRST);
+  const giveA=gpick('n1',FIRST);
   return {title:'Three ways to name someone',kicker:'Names',sections:[
-    S('Quick',[F('Full name',giveA+' '+pickTone(LAST),'big'),F('Or',pickTone(FIRST)+' '+pickTone(LAST))]),
-    S('With a title',[F('Name & epithet',pickTone(FIRST)+' '+pickTone(LAST)+', '+pickTone(EPITHET),'big')]),
+    S('Quick',[F('Full name',giveA+' '+gpick('n2',LAST),'big'),F('Or',gpick('n1',FIRST)+' '+gpick('n2',LAST))]),
+    S('With a title',[F('Name & epithet',gpick('n1',FIRST)+' '+gpick('n2',LAST)+', '+pickTone(EPITHET),'big')]),
     S('For a whole family',[F('House',pickTone(HOUSE)),F('Motto',pickTone(MOTTO))])
   ]};
  }});
 
 tool({id:'epithet',group:'people',icon:'\u2694',name:'Name & Epithet',desc:'What they are called, what they are known for, and the story that got them there.',kind:'roll',
  roll:()=>{
-  const nm=pickTone(FIRST)+' '+pickTone(LAST);
+  const nm=gname();
   return {title:nm,kicker:'Known as',sections:[
     S('',[F('Called',nm+', '+pickTone(EPITHET),'big')]),
     S('The story behind it',[F('What people say',pickTone(PERSONALITY)),F('What actually happened',pickTone(SECRET))]),
@@ -1395,7 +1682,7 @@ tool({id:'fragments',group:'people',icon:'\u2702',name:'Procedural Fragments',de
 
 tool({id:'npc',group:'people',icon:'\u263a',name:'NPC',desc:'A whole person: how they talk, what they want, what they are hiding, and how they feel about the party.',kind:'roll',
  roll:()=>{
-  const nm=pickTone(FIRST)+' '+pickTone(LAST);
+  const nm=gname();
   return {title:nm,kicker:'Non-player character',sections:[
     S('',[F('Name',nm,'big'),F('Role',pickTone(ROLE)),F('Look',pickTone(LOOK)),F('Voice',pickTone(VOICE))]),
     S('Character',[F('Personality',pickTone(PERSONALITY)),F('Quirk',pickTone(QUIRK)),F('Motivation',pickTone(MOTIVATION))]),
@@ -1405,7 +1692,7 @@ tool({id:'npc',group:'people',icon:'\u263a',name:'NPC',desc:'A whole person: how
 
 tool({id:'faction',group:'people',icon:'\u2691',name:'Faction',desc:'Goal, method, resources, rival, secret, quirk, sign and meeting place. Enough to run them without a stat block.',kind:'roll',
  roll:()=>{
-  const nm=pickArr(['The ','The Order of ','The House of ','The '])+pickArr(['Open Bowl','Quiet Bell','Long Road','Nine Lanterns','Salt Circle','Green Door','Third Chair','Warm Kettle','Broken Standard','Paper Lantern','Small Hours','Honest Measure','Lantern Court','Thistle Pact']);
+  const nm=genrePack()?gpick('faction'):(pickArr(['The ','The Order of ','The House of ','The '])+pickArr(['Open Bowl','Quiet Bell','Long Road','Nine Lanterns','Salt Circle','Green Door','Third Chair','Warm Kettle','Broken Standard','Paper Lantern','Small Hours','Honest Measure','Lantern Court','Thistle Pact']));
   return {title:nm,kicker:'Faction',sections:[
     S('',[F('Faction',nm,'big'),F('Sign & motto',pickTone(F_SIGN)),F('Meets at',pickTone(F_MEET))]),
     S('How they work',[F('Goal',pickTone(F_GOAL)),F('Method',pickTone(F_METHOD)),F('Resources',pickTone(F_RESOURCE))]),
@@ -1418,7 +1705,7 @@ tool({id:'faction',group:'people',icon:'\u2691',name:'Faction',desc:'Goal, metho
    ========================================================= */
 tool({id:'place',group:'places',icon:'\u26fa',name:'Place',desc:'Somewhere worth stopping: what it looks like, what makes it difficult, and what it is not telling you.',kind:'roll',
  roll:()=>{
-  const nm=pickTone(P_NAME);
+  const nm=gpick('place',P_NAME);
   return {title:nm,kicker:'Location',sections:[
     S('',[F('Place',nm,'big'),F('Notable feature',pickTone(P_FEATURE)),F('Who is here',pickTone(P_WHO))]),
     S('At the table',[F('Obstacle',pickTone(P_HAZARD)),F('Secret',pickTone(P_SECRET))]),
@@ -1459,7 +1746,7 @@ tool({id:'encounter',group:'places',icon:'\u2604',name:'Encounter',desc:'Who the
 
 tool({id:'bestiary',group:'places',icon:'\u265e',name:'Bestiary',desc:'An original creature with light stats, a trick, a weakness, and a way to make friends.',kind:'roll',
  roll:()=>{
-  const nm=pickTone(C_NAME);
+  const nm=gpick('beast',C_NAME);
   const stats={Dash:d(6),Grit:d(6),Spark:d(6)};
   return {title:nm,kicker:'Creature',sections:[
     S('',[F('Creature',nm,'big'),F('Look',pickTone(C_LOOK)),F('Temperament',pickTone(C_TEMPER))]),
@@ -1480,14 +1767,14 @@ tool({id:'room',group:'places',icon:'\u25a3',name:'Dungeon Room',desc:'A single 
    ========================================================= */
 tool({id:'quest',group:'stories',icon:'\u2690',name:'Quest Hook',desc:'A patron, a job, an obstacle, a deadline, a reward and the thing that is not what it seems.',kind:'roll',
  roll:()=>({title:'A job for the party',kicker:'Quest',sections:[
-   S('',[F('Patron',pickTone(Q_PATRON),'big'),F('Hook',pickTone(Q_HOOK))]),
+   S('',[F('Patron',pickTone(Q_PATRON),'big'),F('Hook',gpick('hook',Q_HOOK))]),
    S('The work',[F('Objective',pickTone(Q_OBJ)),F('Obstacle',pickTone(Q_OBSTACLE)),F('Deadline',pickTone(Q_DEADLINE))]),
    S('The turn',[F('Reward',pickTone(Q_REWARD)),F('Twist',pickTone(Q_TWIST))])
  ]})});
 
 tool({id:'adventure',group:'stories',icon:'\u2b50',name:'Adventure',desc:'A five-beat session: opening, turn, discovery, setback, finale. Enough shape to run tonight.',kind:'roll',
  roll:()=>{
-  const place=pickTone(P_NAME);
+  const place=gpick('place',P_NAME);
   return {title:'A session in five beats',kicker:'Adventure',sections:[
     S('Opening',[F('Where',place),F('What starts it',pickTone(Q_HOOK))]),
     S('Turn',[F('Who arrives',pickTone(E_WHO)),F('What changes',pickTone(Q_TWIST))]),
@@ -1584,8 +1871,8 @@ tool({id:'sigil',group:'lore',icon:'\u2735',name:'Sigil',desc:'A procedurally dr
  ]})});
 
 tool({id:'item',group:'lore',icon:'\u2728',name:'Magic Item',desc:'A wonder with a use, a drawback and an opinion about who should own it.',kind:'roll',
- roll:()=>({title:pickTone(I_NAME),kicker:'Magic item',sections:[
-   S('',[F('Item',pickTone(I_NAME),'big'),F('Look',pickTone(I_LOOK))]),
+ roll:()=>({title:gpick('item',I_NAME),kicker:'Magic item',sections:[
+   S('',[F('Item',gpick('item',I_NAME),'big'),F('Look',pickTone(I_LOOK))]),
    S('What it does',[F('Power',pickTone(I_POWER)),F('Drawback',pickTone(I_DRAWBACK))]),
    S('Its own life',[F('What it wants',pickTone(I_WANTS)),F('Where it is now',pickArr(['In a drawer that is opened weekly.','On a shelf, behind something more interesting.','Carried by someone who does not know what it is.','Buried, and not deep.','In a will nobody has read.']))])
  ]})});
@@ -1758,6 +2045,17 @@ roll:()=>{
 }});
 
 tool({id:'story',group:'oracle',icon:'\u270e',name:'Story Engine',desc:'Acts, scenes and threads — a compass for when the story feels endless. It keeps your place between sessions.',kind:'story'});
+
+tool({isNew:true,id:'kit',group:'oracle',icon:'\u2726',name:'Genre Kit',desc:'One press for a whole world: a name, a place, a faction, a job, a wonder, a creature — all in the selected world.',kind:'roll',
+ roll:()=>{
+  const g=GENRES.find(x=>x.id===state.genre);
+  const label=g?g.label:'Any world';
+  return {title:label+' — starter kit',kicker:'Genre kit',sections:[
+    S('People & places',[F('A name',gname(),'big'),F('Somewhere',gpick('place',P_NAME)),F('A faction',gpick('faction')||pickArr(['The Open Bowl','The Quiet Bell','The Long Road','The Nine Lanterns','The Salt Circle','The Green Door','The Third Chair','The Warm Kettle']))]),
+    S('What is happening',[F('A job',gpick('hook',Q_HOOK)),F('A wonder',gpick('item',I_NAME)),F('A creature',gpick('beast',C_NAME))]),
+    S('Flavour',[F('Every scene has', (genrePack()&&genrePack().texture)?pick(genrePack().texture):pickTone(SCENE_TENSION))])
+  ]};
+ }});
 
 /* ============ MituPlay — maps & cartography ============ */
 function themePalette(){
@@ -2378,6 +2676,12 @@ function renderTimeline(){
 /* ---------- rendering ---------- */
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function ico(s){return s+'\uFE0E';}
+function applyGenre(g){
+  state.genre=g;
+  try{localStorage.setItem('mitu.genre',g);}catch(e){}
+  const sel=document.getElementById('genreselect');if(sel)sel.value=g;
+  if(state.tool){const t=toolById(state.tool);if(t&&(t.kind==='roll'||t.kind==='map'))rollTool(t);}
+}
 function applyTone(tone){
   state.tone=tone;
   try{localStorage.setItem('mitu.tone',tone);}catch(e){}
@@ -2594,6 +2898,9 @@ function renderTop(){
          <button id="lockbtn" aria-label="Lock seed"></button>
          <button id="reseedbtn" aria-label="New seed" title="New seed">\u21bb</button>
        </div>
+       <select class="genreselect" id="genreselect" aria-label="World">
+         ${GENRES.map(g=>`<option value="${g.id}" ${state.genre===g.id?'selected':''}>${g.label}</option>`).join('')}
+       </select>
        <div class="tonedial" id="tonedial" role="group" aria-label="Tone">
          ${TONES.map(t=>`<button data-tone="${t.id}" class="${state.tone===t.id?'on':''}" title="${t.full}">${t.label}</button>`).join('')}
        </div>
@@ -2609,6 +2916,8 @@ function renderTop(){
   document.getElementById('reseedbtn').addEventListener('click',()=>{state.seed=newSeed();state.locked=false;saveSeed();syncSeedUI();toast('New seed: '+state.seed);if(state.tool)rollTool(toolById(state.tool));else if(!document.getElementById('groups'))goHome();else toast('Seed set');});
   document.querySelectorAll('#tonedial button').forEach(b=>b.addEventListener('click',()=>applyTone(b.dataset.tone)));
   const tsel=document.getElementById('toneselect');if(tsel)tsel.addEventListener('change',e=>applyTone(e.target.value));
+  const gsel=document.getElementById('genreselect');
+  if(gsel)gsel.addEventListener('change',e=>applyGenre(e.target.value));
   document.getElementById('themebtn').addEventListener('click',toggleTheme);
   syncSeedUI();
 }
@@ -2624,6 +2933,7 @@ function boot(){
   loadFavs();
   const th=localStorage.getItem('mitu.theme');if(th==='dark')document.documentElement.setAttribute('data-theme','dark');
   state.tone=localStorage.getItem('mitu.tone')||'mix';
+  state.genre=localStorage.getItem('mitu.genre')||'any';
   state.seed=localStorage.getItem('mitu.seed')||newSeed();
   state.locked=false;
   renderTop();
