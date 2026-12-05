@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .genreselect{height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:11px;font-family:inherit;font-weight:700;font-size:.76rem;padding:0 8px;max-width:132px}
 @media (max-width:719px){.genreselect{max-width:112px;font-size:.72rem;padding:0 6px}}
-.toneselect{display:none;height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+.toneselect{display:block;height:38px;border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:11px;font-family:inherit;font-weight:700;font-size:.76rem;padding:0 6px;max-width:112px}
 
 /* tone dial */
@@ -235,8 +235,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .toolbar{flex:1;justify-content:flex-end;min-width:0;gap:6px;flex-wrap:nowrap}
   .seedchip{flex:1;min-width:0;overflow:hidden}
   .seedchip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:96px}
-  .tonedial{display:none}
-  .toneselect{display:block}
   .topbar{position:static}
   .toolbar{flex-wrap:wrap;justify-content:flex-end;gap:6px}
   .genreselect{order:1;max-width:104px;font-size:.7rem}
@@ -1562,10 +1560,135 @@ dream:{n1:["Wisp","Lumen","Sable","Morrow","Echo","Tess","Nim","Hollow"],n2:["of
 /* Tone-flavoured genre additions are not needed: genre picks are neutral,
    and core tone tables still colour NPC personality, mood, etc. */
 
+/* ===== MituPlay data_tones.js — tone extensions + world forge words + tarot ===== */
+
+/* ---- 1. New tones ---- */
+const TONE_KEY_EXTRA={romantic:'r',mysterious:'m',epic:'e'};
+
+/* Extra words per table, per new tone. Applied by extendTones() after all data loads. */
+const TONE_EXTRA={
+ r:{
+  O_ACTION:["Adore","Bewitch","Court","Embrace","Flirt","Kiss","Love","Marry","Serenade","Swear","Tender","Wed"],
+  O_DESC:["beautiful","beloved","breathless","dear","fond","gentle","heartfelt","lovely","passionate","sweet","tender","warm"],
+  EV_TYPE:["A letter arrives that was never meant to be read.","Someone confesses a feeling at the worst possible moment.","A gift is refused, and everyone notices."],
+  EV_FOCUS:["a letter","a ring","a promise","a dance","a first meeting"],
+  PERSONALITY:["Warm with everyone, honest with one","Careful with words, careless with looks","Open-hearted and easily hurt","Quietly devoted and never says so"],
+  QUIRK:["Remembers every anniversary, including other people's.","Keeps a pressed flower in every book.","Hums the same three notes when nervous."],
+  MOTIVATION:["To be chosen, once, without having to ask.","To make amends to someone they loved.","To say the thing out loud before it is too late."],
+  WANT:["To be forgiven","One honest conversation","To be remembered kindly"],
+  SECRET:["Writes letters and never sends them.","Still keeps something from a former love.","Is the one who left, not the one who was left."],
+  BOND:["Owes them a kindness they have never repaid.","Was in love with them once, briefly, badly."],
+  VOICE:["Warm, low, and slower than needed.","Bright and quick, hiding shyness."]
+ },
+ m:{
+  O_ACTION:["Bewilder","Conceal","Enchant","Fathom","Glimpse","Haunt","Lurk","Mask","Mystify","Shroud","Veil","Whisper"],
+  O_DESC:["arcane","cryptic","elusive","fathomless","hidden","obscure","shadowed","strange","subtle","veiled","whispered","unspoken"],
+  EV_TYPE:["A door is found that answers when knocked.","A name is spoken by someone who should not know it.","A light appears where no lamp was lit."],
+  EV_FOCUS:["a door","a mirror","a name","a rumour","a missing hour"],
+  PERSONALITY:["Says less than they know","Answers questions with better questions","Watchful and unhurried"],
+  QUIRK:["Never sits with their back to a doorway.","Knows what you were about to say."],
+  MOTIVATION:["To keep a promise nobody else remembers.","To find out who they actually are."],
+  WANT:["The truth, however small","To be left unasked","One answer that holds"],
+  SECRET:["Has been here before, under another name.","Is not entirely sure they are the original."],
+  BOND:["Knew the party before the party knew itself."],
+  VOICE:["Quiet, precise, and impossible to interrupt."]
+ },
+ e:{
+  O_ACTION:["Conquer","Crown","Fell","Forge","Rally","Rise","Shatter","Slay","Storm","Thunder","Triumph","Vanquish"],
+  O_DESC:["colossal","deathless","fabled","glorious","legendary","mighty","mythic","sublime","titanic","undying","unbroken","vast"],
+  EV_TYPE:["A banner is raised that was thought lost.","An army moves, and everyone hears about it.","A gate falls that has never fallen."],
+  EV_FOCUS:["a standard","a crown","a gate","a vow","a last stand"],
+  PERSONALITY:["Speaks of duty as if it were weather","Certain, and seldom wrong","Carries the weight without complaining"],
+  QUIRK:["Salutes the sunrise.","Names every weapon they own."],
+  MOTIVATION:["To finish what their line began.","To be worthy of a name they inherited."],
+  WANT:["A worthy end","One more dawn","To stand where the story needs them"],
+  SECRET:["Failed once, and the failure is the reason they are careful."],
+  BOND:["Sworn to the party by an oath older than any of them."],
+  VOICE:["Deep, measured, built to carry across a field."]
+ }
+};
+
+/* ---- 2. Blooming apply for tables ---- */
+function extendTones(){
+  const map={O_ACTION:O_ACTION,O_DESC:O_DESC,EV_TYPE:EV_TYPE,EV_FOCUS:EV_FOCUS,PERSONALITY:PERSONALITY,QUIRK:QUIRK,MOTIVATION:MOTIVATION,WANT:WANT,SECRET:SECRET,BOND:BOND,VOICE:VOICE};
+  for(const key in TONE_EXTRA){
+    const words=TONE_EXTRA[key];
+    for(const tname in words){
+      const table=map[tname];
+      if(!table||!table.core) continue;
+      if(!table[key]) table[key]=[];
+      for(const word of words[tname]){
+        if(!table[key].includes(word)) table[key].push(word);
+      }
+    }
+  }
+}
+
+/* ---- 3. World Forge word lists ---- */
+const WF_GOOD=["amber","bramble","candle","dawn","ember","fable","glimmer","harbour","ivory","jade","kite","lantern","meadow","nectar","opal","pearl","quill","river","silver","thistle","umber","velvet","willow","yarrow","zephyr"];
+const WF_BAD=["ash","blight","cinder","dross","fang","gall","hollow","ink","jinx","lament","mire","nox","omen","pall","qualm","rust","shade","thorn","umbra","venom","wasp","wreck","yoke","grave","frost"];
+const WF_MAGIC=["aether","brew","charm","divine","elixir","flux","glyph","hex","illusion","jewel","karma","ley","mana","nexus","oracle","potion","quasar","rune","sigil","talisman","vortex","ward","whisper","wonder","zenith"];
+const WF_TECH=["alloy","boost","cell","drive","engine","fibre","gear","hub","ion","jet","kernel","laser","motor","net","optic","pulse","quantum","reactor","servo","turbine","unit","vector","wire","xenon","yield"];
+
+/* connectors — how the three words relate */
+const WF_SPARK=[
+ "The {good} hold the {thing}; the {bad} want it back.",
+ "The {bad} were once {good}, and remember it.",
+ "Both sides draw on {thing}, and neither admits the cost.",
+ "{thing} works only where the {good} have been, and fails where the {bad} rule.",
+ "The {bad} built {thing} first. The {good} stole the idea and improved it.",
+ "A single {thing} is shared, uneasily, and it is running out.",
+ "The {good} cannot touch {thing} without the {bad} knowing.",
+ "The {bad} are not wrong about {thing}; that is the problem.",
+ "Someone is selling {thing} to both sides.",
+ "{thing} chooses its own keeper, and it has never chosen a {good}."
+];
+
+/* ---- 3. Tarot — 22 Major Arcana ---- */
+const TAROT=[
+ ["The Fool","new beginnings, innocence, a leap of faith"],
+ ["The Magician","willpower, skill, making things happen"],
+ ["The High Priestess","intuition, mystery, hidden knowledge"],
+ ["The Empress","nurture, abundance, creation"],
+ ["The Emperor","authority, structure, protection"],
+ ["The Hierophant","tradition, guidance, belief"],
+ ["The Lovers","union, choice, harmony"],
+ ["The Chariot","victory, determination, control"],
+ ["Strength","courage, patience, compassion"],
+ ["The Hermit","solitude, introspection, a guide"],
+ ["Wheel of Fortune","cycles, fate, a turning point"],
+ ["Justice","fairness, truth, consequence"],
+ ["The Hanged Man","suspension, surrender, new perspective"],
+ ["Death","transformation, endings, renewal"],
+ ["Temperance","balance, moderation, patience"],
+ ["The Devil","temptation, bondage, the shadow"],
+ ["The Tower","sudden change, upheaval, revelation"],
+ ["The Star","hope, healing, inspiration"],
+ ["The Moon","illusion, fear, the subconscious"],
+ ["The Sun","joy, success, vitality"],
+ ["Judgement","awakening, reckoning, renewal"],
+ ["The World","completion, fulfilment, wholeness"]
+];
+
+/* ---- 4. Playing cards ---- */
+const SUITS=["Spades","Hearts","Diamonds","Clubs"];
+const RANKS=["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Jack","Queen","King"];
+/* apply tone extensions once all tables are loaded */
+extendTones();
+
 /* ============ MituPlay Oracle & Prep — engine ============ */
-const TONES=[{id:'mix',label:'Mix',full:'Whimsical + Heroic'},{id:'whimsical',label:'Whimsical',full:'Fairytale & wonder'},{id:'heroic',label:'Heroic',full:'Epic & brave'},{id:'cozy',label:'Cozy',full:'Gentle & warm'},{id:'silly',label:'Silly',full:'Goofy & surprising'}];
+const TONES=[
+ {id:'mix',label:'Mix',full:'Whimsical + Heroic'},
+ {id:'whimsical',label:'Whimsical',full:'Fairytale & wonder'},
+ {id:'heroic',label:'Heroic',full:'Epic & brave'},
+ {id:'cozy',label:'Cozy',full:'Gentle & warm'},
+ {id:'silly',label:'Silly',full:'Goofy & surprising'},
+ {id:'romantic',label:'Romantic',full:'Beautiful & beloved'},
+ {id:'mysterious',label:'Mysterious',full:'Arcane & obscure'},
+ {id:'epic',label:'Epic',full:'Colossal & legendary'}
+];
 const ODDS=[{k:'Certain',c:95},{k:'Almost certain',c:85},{k:'Likely',c:70},{k:'50 / 50',c:50},{k:'Unlikely',c:30},{k:'Rare',c:15},{k:'Impossible',c:5}];
-const TONE_KEY={whimsical:'w',heroic:'h',cozy:'c',silly:'s'};
+const TONE_KEY={whimsical:'w',heroic:'h',cozy:'c',silly:'s',romantic:'r',mysterious:'m',epic:'e'};
 
 const state={seed:'',locked:false,tone:'mix',tool:null,current:null,lastSVG:'',favs:[],oracleLog:[],odds:2,hist:null,timeline:null,postRender:null,track:{name:'',filled:0},story:null,genre:'any'};
 
@@ -2814,16 +2937,16 @@ function openTool(id){
      <h2>${ico(t.icon)} ${t.name}</h2>
      <p>${t.desc}</p>
      <div class="toolbar2 desk-actions">
-       ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'?'':`<button class="btn primary" id="rollbtn">Roll again</button>`}
+       ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'||t.kind==='dice'||t.kind==='deck'||t.kind==='tarot'?'':`<button class="btn primary" id="rollbtn">Roll again</button>`}
        <button class="btn" id="savebtn">Save</button>
        <button class="btn" id="copybtn">Copy</button>
-       ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'?'':`<button class="btn" id="printbtn">Print</button>`}
+       ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'||t.kind==='dice'||t.kind==='deck'||t.kind==='tarot'?'':`<button class="btn" id="printbtn">Print</button>`}
      </div>
    </section>
    <div id="result"></div>
    <div id="toolbody" style="margin-top:18px"></div>
    <div class="actionbar">
-     ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'?'':`<button class="btn primary" id="rollbtn2">Roll</button>`}
+     ${t.kind==='oracle'||t.kind==='history'||t.kind==='timeline'||t.kind==='story'||t.kind==='dice'||t.kind==='deck'||t.kind==='tarot'?'':`<button class="btn primary" id="rollbtn2">Roll</button>`}
      <button class="btn" id="savebtn2">Save</button><button class="btn" id="copybtn2">Copy</button>
    </div>`;
   const rec=()=>{if(t.kind==='roll'||t.kind==='map')rollTool(t);};
@@ -2839,6 +2962,9 @@ function openTool(id){
 
   if(t.kind==='oracle'){renderOracle();return;}
   if(t.kind==='story'){renderStory();return;}
+  if(t.kind==='dice'){renderDice();return;}
+  if(t.kind==='deck'){renderDeck();return;}
+  if(t.kind==='tarot'){renderTarot();return;}
   if(t.kind==='history'){renderHistory();return;}
   if(t.kind==='timeline'){renderTimeline();return;}
   rollTool(t);
@@ -2901,12 +3027,10 @@ function renderTop(){
        <select class="genreselect" id="genreselect" aria-label="World">
          ${GENRES.map(g=>`<option value="${g.id}" ${state.genre===g.id?'selected':''}>${g.label}</option>`).join('')}
        </select>
-       <div class="tonedial" id="tonedial" role="group" aria-label="Tone">
-         ${TONES.map(t=>`<button data-tone="${t.id}" class="${state.tone===t.id?'on':''}" title="${t.full}">${t.label}</button>`).join('')}
-       </div>
-       <select class="toneselect" id="toneselect" aria-label="Tone">
+       <select class="toneselect" id="toneselect" aria-label="Tone" title="Tone">
          ${TONES.map(t=>`<option value="${t.id}" ${state.tone===t.id?'selected':''}>${t.label}</option>`).join('')}
        </select>
+       <div class="tonedial" id="tonedial" role="group" aria-label="Tone" hidden></div>
        <button class="iconbtn" id="themebtn" aria-label="Toggle theme">\u25d0</button>
      </div>
    </div>`;
@@ -3019,6 +3143,159 @@ function renderStory(){
   renderThreads();
 }
 
+/* ============ MituPlay — world forge, dice, cards, tarot ============ */
+
+/* ---------- World Forge ---------- */
+tool({isNew:true,id:'worldforge',group:'oracle',icon:'\u2699',name:'World Forge',desc:'Three random words become a world: the good, the bad, and the power they fight over. Plus tech and magic levels.',kind:'roll',
+ roll:()=>{
+  const good=pickArr(WF_GOOD).toUpperCase();
+  const bad=pickArr(WF_BAD).toUpperCase();
+  const magic=pickArr(WF_MAGIC).toUpperCase();
+  const tech=pickArr(WF_TECH).toUpperCase();
+  const useMagic=rnd()<0.5;
+  const thing=useMagic?magic:tech;
+  const spark=pickArr(WF_SPARK).replace('{good}',good).replace('{bad}',bad).replace('{thing}',thing.toLowerCase());
+  const techLevels=['Stone','Bronze','Iron','Steam','Electric','Digital','Stellar'];
+  const magicLevels=['None','Faint','Common','High','Mythic'];
+  return {title:good+' \u00b7 '+bad+' \u00b7 '+thing,kicker:'World forge',sections:[
+    S('The three words',[
+      F('The good are',good,'big'),
+      F('The bad are',bad,'big'),
+      F(useMagic?'Their magic is':'Their technology is',thing,'big')
+    ]),
+    S('How they connect',[F('The spark',spark)]),
+    S('Levels',[
+      F('Technology',techLevels[Math.floor(rnd()*techLevels.length)]),
+      F('Magic',useMagic?magicLevels[2+Math.floor(rnd()*3)]:magicLevels[Math.floor(rnd()*2)])
+    ]),
+    S('Start here',[
+      F('A place',pickTone(P_NAME)),
+      F('A person',pickTone(FIRST)+' '+pickTone(LAST)),
+      F('First scene','Someone from the '+good.toLowerCase()+' asks the party for help against the '+bad.toLowerCase()+'.')
+    ])
+  ]};
+ }});
+
+/* ---------- Dice ---------- */
+const DICE_SIDES=[4,6,8,10,12,20,100];
+function loadDice(){
+  try{const d=JSON.parse(localStorage.getItem('mitu.dice')||'null');if(d&&d.log)return d;}catch(e){}
+  return {sides:6,count:1,mod:0,log:[]};
+}
+function renderDice(){
+  const el=document.getElementById('toolbody');
+  if(!state.dice)state.dice=loadDice();
+  const d=state.dice;
+  el.innerHTML=`
+   <div class="rcard"><div class="sec">
+     <div class="sec-h">Dice</div>
+     <div class="chips" id="dicerow">${DICE_SIDES.map(s=>`<button class="chip ${s===d.sides?'on':''}" data-sides="${s}">d${s}</button>`).join('')}</div>
+     <div class="toolbar2" style="margin:10px 0">
+       <label class="note">Count <input id="dicecount" type="number" min="1" max="12" value="${d.count}" style="width:56px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--ink)"></label>
+       <label class="note">Modifier <input id="dicemod" type="number" min="-20" max="20" value="${d.mod}" style="width:56px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--ink)"></label>
+     </div>
+     <div class="toolbar2" style="margin:0"><button class="btn primary" id="diceroll">Roll</button><button class="btn ghost" id="diceclear">Clear log</button></div>
+     <div id="diceres" class="prose" style="margin-top:14px"></div>
+   </div></div>
+   <div class="rcard" style="margin-top:14px"><div class="sec"><div class="sec-h">Recent rolls</div><div id="dicelog" class="prose"></div></div></div>`;
+  const save=()=>{try{localStorage.setItem('mitu.dice',JSON.stringify(d));}catch(e){}};
+  const log=()=>{
+    const el2=document.getElementById('dicelog');
+    el2.innerHTML=d.log.length?d.log.map(l=>`<div class="log-item"><span class="v">${l.total}</span><span class="q">${esc(l.text)}</span></div>`).join(''):'<div class="note">No rolls yet.</div>';
+  };
+  document.querySelectorAll('#dicerow .chip').forEach(b=>b.addEventListener('click',()=>{
+    d.sides=+b.dataset.sides;
+    document.querySelectorAll('#dicerow .chip').forEach(x=>x.classList.toggle('on',x===b));
+    save();
+  }));
+  document.getElementById('dicecount').addEventListener('change',e=>{d.count=Math.max(1,Math.min(12,+e.target.value||1));save();});
+  document.getElementById('dicemod').addEventListener('change',e=>{d.mod=Math.max(-20,Math.min(20,+e.target.value||0));save();});
+  document.getElementById('diceroll').addEventListener('click',()=>{
+    const rolls=[];let sum=0;
+    for(let i=0;i<d.count;i++){const r=1+Math.floor(Math.random()*d.sides);rolls.push(r);sum+=r;}
+    const total=sum+d.mod;
+    document.getElementById('diceres').innerHTML=
+      `<div class="verdict"><div class="dice">${d.count}d${d.sides}${d.mod?(d.mod>0?' + '+d.mod:' \u2212 '+Math.abs(d.mod)):''}</div><div class="big">${total}</div><div class="sub">${rolls.join(' + ')}${d.mod?' = '+sum+(d.mod>0?' + ':' \u2212 ')+Math.abs(d.mod)+' = '+total:''}</div></div>`;
+    d.log.unshift({total,text:`${d.count}d${d.sides}${d.mod?((d.mod>0?'+':'')+d.mod):''} \u2192 ${rolls.join(', ')}`});
+    if(d.log.length>12)d.log.pop();
+    save();log();
+  });
+  document.getElementById('diceclear').addEventListener('click',()=>{d.log=[];save();log();});
+  log();
+}
+
+/* ---------- Playing cards ---------- */
+function freshDeck(){
+  const cards=[];
+  for(const s of SUITS)for(const r of RANKS)cards.push({r,s});
+  for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}
+  return cards;
+}
+function renderDeck(){
+  const el=document.getElementById('toolbody');
+  if(!state.deck)state.deck=(function(){try{const d=JSON.parse(localStorage.getItem('mitu.deck')||'null');if(d&&d.cards)return d;}catch(e){} return {cards:freshDeck(),drawn:[]};})();
+  const d=state.deck;
+  el.innerHTML=`
+   <div class="rcard"><div class="sec">
+     <div class="sec-h">Draw a card</div>
+     <p class="note" style="margin:0 0 12px">A shuffled 52-card deck. ${d.cards.length} cards left.</p>
+     <div class="toolbar2" style="margin:0"><button class="btn primary" id="drawcard">Draw</button><button class="btn" id="shuffle">Shuffle &amp; reset</button></div>
+     <div id="cardres" class="prose" style="margin-top:16px"></div>
+   </div></div>
+   <div class="rcard" style="margin-top:14px"><div class="sec"><div class="sec-h">Drawn</div><div id="cardlog" class="prose"></div></div></div>`;
+  const save=()=>{try{localStorage.setItem('mitu.deck',JSON.stringify(d));}catch(e){}};
+  const list=()=>{
+    const l=document.getElementById('cardlog');
+    l.innerHTML=d.drawn.length?d.drawn.map(c=>`<div class="log-item"><span class="v">${esc(c.r[0])}</span><span class="q">${esc(c.r)} of ${esc(c.s)}</span></div>`).join(''):'<div class="note">No cards drawn yet.</div>';
+  };
+  document.getElementById('drawcard').addEventListener('click',()=>{
+    if(!d.cards.length){document.getElementById('cardres').innerHTML='<div class="verdict"><div class="big">Deck empty</div><div class="sub">Shuffle to draw again.</div></div>';return;}
+    const c=d.cards.pop();d.drawn.unshift(c);
+    document.getElementById('cardres').innerHTML=`<div class="verdict"><div class="dice">you draw</div><div class="big">${esc(c.r)}</div><div class="sub">of ${esc(c.s)}</div></div>`;
+    save();list();
+    document.querySelector('.note').textContent=`A shuffled 52-card deck. ${d.cards.length} cards left.`;
+  });
+  document.getElementById('shuffle').addEventListener('click',()=>{d.cards=freshDeck();d.drawn=[];save();renderDeck();});
+  list();
+}
+
+/* ---------- Tarot ---------- */
+const TAROT_POS=['Past','Present','Future'];
+function renderTarot(){
+  const el=document.getElementById('toolbody');
+  if(!state.tarot)state.tarot=(function(){try{const t=JSON.parse(localStorage.getItem('mitu.tarot')||'null');if(t&&t.spread)return t;}catch(e){} return {spread:[]};})();
+  const t=state.tarot;
+  el.innerHTML=`
+   <div class="rcard"><div class="sec">
+     <div class="sec-h">Three-card spread</div>
+     <p class="note" style="margin:0 0 12px">Past, present, future. Each card may be upright or reversed.</p>
+     <div class="toolbar2" style="margin:0"><button class="btn primary" id="drawtarot">Draw three</button><button class="btn ghost" id="cleartarot">Clear</button></div>
+     <div id="tarotres" style="margin-top:16px"></div>
+   </div></div>`;
+  const save=()=>{try{localStorage.setItem('mitu.tarot',JSON.stringify(t));}catch(e){}};
+  const show=()=>{
+    const box=document.getElementById('tarotres');
+    if(!t.spread.length){box.innerHTML='<div class="note">No spread yet.</div>';return;}
+    box.innerHTML=t.spread.map((c,i)=>`<div class="field"><div class="lab">${TAROT_POS[i]||'Card '+(i+1)} \u2014 ${c.rev?'reversed':'upright'}</div><div class="val big">${esc(c.name)}</div><div class="val">${esc(c.meaning)}${c.rev?' \u2014 read it as blocked, delayed, or inward.':''}</div></div>`).join('');
+  };
+  document.getElementById('drawtarot').addEventListener('click',()=>{
+    const pool=TAROT.slice();
+    const spread=[];
+    for(let i=0;i<3&&pool.length;i++){
+      const idx=Math.floor(Math.random()*pool.length);
+      const [name,meaning]=pool.splice(idx,1)[0];
+      spread.push({name,meaning,rev:Math.random()<0.35});
+    }
+    t.spread=spread;save();show();
+  });
+  document.getElementById('cleartarot').addEventListener('click',()=>{t.spread=[];save();show();});
+  show();
+}
+
+/* ---------- dispatch hooks ---------- */
+tool({id:'dice',group:'oracle',icon:'\u2684',name:'Dice Roller',desc:'Roll d4 to d100, several at once, with a modifier. Keeps a short log.',kind:'dice'});
+tool({id:'deck',group:'oracle',icon:'\u2660',name:'Deck of Cards',desc:'Draw from a shuffled 52-card deck. Resets when you shuffle.',kind:'deck'});
+tool({id:'tarot',group:'oracle',icon:'\u263f',name:'Tarot Spread',desc:'Past, present, future — three Major Arcana, upright or reversed.',kind:'tarot'});
 </script>
 </body>
 </html>
